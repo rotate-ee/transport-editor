@@ -2900,6 +2900,7 @@ body.maintenance-active{overflow:hidden}
 .pub-journal-entry{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);gap:22px;padding:14px 0;border-bottom:1px solid var(--border)}
 .pub-journal-photo{display:block;width:100%;height:252px;padding:0;border:0;border-radius:0;background:var(--surface-2);cursor:pointer;overflow:hidden}
 .pub-journal-photo img{display:block;width:100%;height:100%;object-fit:contain}
+.scheme-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.scheme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.scheme-card{display:block;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}.scheme-card img{display:block;width:100%;height:190px;object-fit:contain;background:var(--surface-2)}.scheme-card-body{padding:12px}.scheme-card-title{font-weight:700;margin-bottom:6px}.scheme-card-meta{color:var(--muted);font-size:13px;line-height:1.5}.scheme-form{max-width:1050px;margin:0 auto}.scheme-form-grid{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(320px,1.6fr);gap:24px}.scheme-file-box{min-height:250px;border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;text-align:center}.scheme-preview{max-width:100%;max-height:310px;object-fit:contain}.scheme-field{display:grid;gap:6px;margin-bottom:14px}.scheme-field>span,.scheme-field>label{font-weight:600}.scheme-field input,.scheme-field select,.scheme-field textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit}.scheme-date-row{display:grid;grid-template-columns:64px 64px minmax(88px,1fr) minmax(130px,1.2fr);gap:8px}.scheme-date-row input{min-width:0}.scheme-context{padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:16px 0}.scheme-check{display:flex;align-items:center;gap:9px;margin:14px 0}.scheme-check input{width:18px;height:18px}.scheme-file-hint{color:var(--muted);font-size:13px;line-height:1.45}.scheme-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.scheme-file-box.drag{outline:2px solid var(--accent)}
 .pub-journal-body{display:flex;min-width:0;flex-direction:column;gap:10px}
 .pub-journal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .pub-journal-status{display:inline-flex;align-items:center;gap:7px;font-weight:700}
@@ -3114,7 +3115,7 @@ body.maintenance-active{overflow:hidden}
         <div id="rnList"></div>
         <p id="rnEmpty" class="cv-empty">Маршрутів поки немає</p>
     </div>
-      <div class="cv-tabpane hidden" id="tab-schemes"><p class="cv-empty">Скоро...</p></div>
+      <div class="cv-tabpane hidden" id="tab-schemes"><div class="scheme-toolbar"><h3>Схеми міста</h3><button class="btn dark" id="citySchemeUpload" type="button">Завантажити схему</button></div><div class="scheme-grid" id="citySchemeGrid"></div><p class="cv-empty" id="citySchemeEmpty">Схем поки немає</p></div>
       <div class="cv-tabpane hidden" id="tab-about">
         <h2 class="cv-about-title">Про місто</h2>
         <p id="viAbout" class="cv-about-text"></p>
@@ -3137,6 +3138,12 @@ body.maintenance-active{overflow:hidden}
     <div id="gGrid" class="ph-grid"></div>
     <p id="gEmpty" class="cv-empty">Фотографій поки немає</p>
   </div>
+</div>
+
+<div id="schemesView" class="panel hidden">
+  <div class="scheme-toolbar"><div><h2>Схеми</h2><p class="muted">Транспортні схеми за країнами та містами</p></div><button class="btn dark" id="schemeUploadOpen" type="button">Завантажити схему</button></div>
+  <div class="cv-filters"><select id="schemeCountryFilter" aria-label="Країна"></select><select id="schemeCityFilter" aria-label="Місто"></select></div>
+  <div class="scheme-grid" id="schemeGrid"></div><p class="cv-empty" id="schemeEmpty">Схем поки немає</p>
 </div>
 
 <div id="myView" class="panel hidden">
@@ -3218,6 +3225,33 @@ body.maintenance-active{overflow:hidden}
       <button class="btn dark" id="phSubmit" type="submit">Завантажити фотографію</button>
       <button class="btn light" id="phCancel" type="button">Скасувати</button>
     </div>
+  </form>
+</div>
+
+<div id="schemeUploadView" class="panel hidden">
+  <form id="schemeUp" class="scheme-form">
+    <div class="up-head"><h2>Завантажити схему</h2></div>
+    <div class="scheme-form-grid">
+      <div>
+        <div class="scheme-file-box" id="schemeDrop"><b>Оберіть схему</b><p class="scheme-file-hint">Формат JPEG, PNG або GIF.<br>Максимальний розмір — 10 МБ.<br>Розмір зображення не обмежується.</p><button class="btn dark" id="schemePick" type="button">Вибрати файл</button></div>
+        <input id="schemeFile" type="file" accept="image/jpeg,image/png,image/gif" hidden>
+        <div class="scheme-file-box hidden" id="schemePreviewBox"><img class="scheme-preview" id="schemePreview" alt="Попередній перегляд"><span id="schemeFileInfo" class="scheme-file-hint"></span><button class="btn light" id="schemeRemove" type="button">Прибрати файл</button></div>
+        <button class="btn light up-clear" id="schemeClear" type="button">Очистити форму</button>
+      </div>
+      <div>
+        <label class="scheme-field"><span>Країна *</span><select id="schemeCountry" required></select></label>
+        <label class="scheme-field"><span>Назва схеми *</span><input id="schemeName" maxlength="180" required placeholder="Введіть назву"></label>
+        <div class="scheme-field"><span>Актуальна з:</span><div class="scheme-date-row"><input id="schemeFromDD" inputmode="numeric" maxlength="2" placeholder="ДД"><input id="schemeFromMM" inputmode="numeric" maxlength="2" placeholder="ММ"><input id="schemeFromYYYY" inputmode="numeric" maxlength="4" placeholder="РРРР"><select id="schemeFromPrecision"><option value="exact">Точна дата</option><option value="month">Місяць</option><option value="year">Рік</option><option value="approx">Приблизно</option><option value="unknown">Невідомо</option></select></div></div>
+        <div class="scheme-field"><span>Актуальна по:</span><div class="scheme-date-row"><input id="schemeToDD" inputmode="numeric" maxlength="2" placeholder="ДД"><input id="schemeToMM" inputmode="numeric" maxlength="2" placeholder="ММ"><input id="schemeToYYYY" inputmode="numeric" maxlength="4" placeholder="РРРР"><select id="schemeToPrecision"><option value="exact">Точна дата</option><option value="month">Місяць</option><option value="year">Рік</option><option value="approx">Приблизно</option><option value="unknown">Невідомо</option></select></div></div>
+        <label class="scheme-field"><span>Категорія</span><select id="schemeCategory"><option value="schematic">Схематична</option><option value="route_map">Маршрутна</option><option value="network_map">Мережа</option><option value="other">Інше</option></select></label>
+        <label class="scheme-field"><span>Охоплення</span><select id="schemeScope"><option value="network">Вся мережа</option><option value="region">Регіон</option><option value="city">Місто</option></select></label>
+        <label class="scheme-field hidden" id="schemeRegionWrap"><span>Регіон *</span><select id="schemeRegion"></select></label>
+        <label class="scheme-field hidden" id="schemeCityWrap"><span>Місто *</span><select id="schemeCity"></select></label>
+      </div>
+    </div>
+    <div class="scheme-context"><b>Контекст карти</b><p class="scheme-file-hint">За бажанням прив’яжіть схему до міста та маршруту.</p><button class="btn light" id="schemeContextToggle" type="button">Додати прив’язку</button><div class="scheme-form-grid hidden" id="schemeContextFields" style="margin-top:12px"><label class="scheme-field"><span>Місто</span><select id="schemeContextCity"></select></label><label class="scheme-field"><span>Маршрут</span><select id="schemeContextRoute"><option value="">Не вказано</option></select></label></div></div>
+    <div class="up-sec"><div class="up-label">Додаткові параметри</div><div class="up-col"><label class="scheme-check"><input type="checkbox" id="schemeFirstComment"> Додати перший коментар до схеми</label><label class="scheme-field hidden" id="schemeCommentWrap"><span>Коментар</span><textarea id="schemeComment" rows="3" maxlength="1000" placeholder="Введіть текст"></textarea></label><label class="scheme-check"><input type="checkbox" id="schemeOwn" checked> <b>Схема зроблена мною</b></label><label class="scheme-field hidden" id="schemeAuthorWrap"><span>Автор схеми *</span><input id="schemeAuthor" maxlength="100" placeholder="Вкажіть автора"></label></div></div>
+    <div class="up-foot"><p id="schemeMsg" class="msg"></p><button class="btn dark" id="schemeSubmit" type="submit">Завантажити схему</button><button class="btn light" id="schemeCancel" type="button">Скасувати</button></div>
   </form>
 </div>
 
@@ -3345,7 +3379,7 @@ body.maintenance-active{overflow:hidden}
       <h3>Пункти</h3>
       <button class="side-item" id="openGallery" type="button">Фотогалерея</button>
       <button class="side-item" id="openMy" type="button">Мої фото</button>
-      <button class="side-item" type="button">Схеми</button>
+      <button class="side-item" id="openSchemes" type="button">Схеми</button>
       <button class="side-item" id="openCreateCity" type="button">Створити місто</button>
     </div>
     <div class="side-block">
@@ -4232,6 +4266,7 @@ document.querySelectorAll('.cv-tab').forEach(t => {
   t.addEventListener('click', () => {
     document.querySelectorAll('.cv-tab').forEach(x => x.classList.toggle('active', x === t));
     document.querySelectorAll('.cv-tabpane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + t.dataset.tab));
+    if (t.dataset.tab === 'schemes' && currentId) loadCitySchemes(currentId);
   });
 });
 
@@ -7359,7 +7394,7 @@ let phEditId = null;
 let phEditStatus = null;
 let myPhotos = [];
 const UP_FIELDS = ['phFleet', 'phRoute', 'phRouteNote', 'phNote', 'phTags', 'phDD', 'phMM', 'phYYYY', 'phPlace', 'phAuthorName'];
-const PAGES = ['requestsView', 'galleryView', 'myView', 'uploadView', 'photoPage', 'rulesView', 'vehiclePage', 'userProfilePage', 'countryView', 'recentChangesView', 'publicationView', 'followingView'];
+const PAGES = ['requestsView', 'galleryView', 'schemesView', 'schemeUploadView', 'myView', 'uploadView', 'photoPage', 'rulesView', 'vehiclePage', 'userProfilePage', 'countryView', 'recentChangesView', 'publicationView', 'followingView'];
 let userProfileCurrent = null;
 let userProfileRequest = 0;
 let userProfileReturnState = null;
@@ -8397,12 +8432,49 @@ async function loadGallery() {
   renderGallery();
 }
 
+let schemeFileObject = null;
+let schemeReturnCityId = null;
+function schemeMsg(text, ok=false){const node=$('schemeMsg');node.textContent=tr(text);node.classList.toggle('ok',!!ok)}
+function schemeCountries(){return [...new Set([...cities.map(city=>String(city.country||'').trim()).filter(Boolean),'Україна'])].sort((a,b)=>a.localeCompare(b,lang))}
+function schemeFillSelect(select,items,placeholder){select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=tr(placeholder);select.appendChild(empty);items.forEach(item=>{const option=document.createElement('option');option.value=item.value;option.textContent=item.label;select.appendChild(option)})}
+function schemeFillCountries(){const countries=schemeCountries();schemeFillSelect($('schemeCountry'),countries.map(value=>({value,label:value})),'Оберіть країну');schemeFillSelect($('schemeCountryFilter'),[{value:'',label:'Усі країни'},...countries.map(value=>({value,label:value}))],'Усі країни');const cityCountries=schemeCountries();schemeFillSelect($('schemeCityFilter'),[{value:'',label:'Усі міста'},...cities.filter(city=>city.is_published).map(city=>({value:city.id,label:[city.name,city.region].filter(Boolean).join(' · ')}))],'Усі міста');const contextCities=cities.filter(city=>city.is_published).map(city=>({value:city.id,label:[city.name,city.region].filter(Boolean).join(' · ')}));schemeFillSelect($('schemeCity'),contextCities,'Оберіть місто');schemeFillSelect($('schemeContextCity'),contextCities,'Оберіть місто');if(!countries.length)schemeFillSelect($('schemeCountry'),[{value:'Україна',label:'Україна'}],'Оберіть країну');}
+function schemeDate(prefix){const dd=$(prefix+'DD').value.trim(),mm=$(prefix+'MM').value.trim(),yyyy=$(prefix+'YYYY').value.trim(),precision=$(prefix+'Precision').value;if(!dd&&!mm&&!yyyy)return{date:null,precision:'unknown'};if(!/^\d{4}$/.test(yyyy))throw new Error('Для дати вкажіть рік із чотирьох цифр');const year=Number(yyyy),month=mm?Number(mm):1,day=dd?Number(dd):1;if(year<1||month<1||month>12||day<1||day>new Date(year,month,0).getDate())throw new Error('Перевірте день, місяць і рік');if(precision==='exact'&&(!dd||!mm))throw new Error('Для точної дати вкажіть день, місяць і рік');if(precision==='month'&&!mm)throw new Error('Для точності «Місяць» вкажіть місяць і рік');return{date:String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'),precision}}
+function schemeResetFile(){if(schemeFileObject&&$('schemePreview').src.startsWith('blob:'))URL.revokeObjectURL($('schemePreview').src);schemeFileObject=null;$('schemeFile').value='';$('schemePreview').removeAttribute('src');$('schemeFileInfo').textContent='';$('schemeDrop').classList.remove('hidden');$('schemePreviewBox').classList.add('hidden')}
+function schemeAcceptFile(file){schemeResetFile();schemeMsg('');if(!file)return;if(!['image/jpeg','image/png','image/gif'].includes(file.type)){schemeMsg('Дозволені формати JPEG, PNG або GIF');return}if(file.size>10*1024*1024){schemeMsg('Файл має бути не більшим за 10 МБ');return}schemeFileObject=file;$('schemePreview').src=URL.createObjectURL(file);$('schemeFileInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' МБ';$('schemeDrop').classList.add('hidden');$('schemePreviewBox').classList.remove('hidden')}
+function schemeSyncScope(){const scope=$('schemeScope').value;$('schemeRegionWrap').classList.toggle('hidden',scope!=='region');$('schemeCityWrap').classList.toggle('hidden',scope!=='city');const country=$('schemeCountry').value;const regionList=[...new Set(cities.filter(city=>city.country===country&&city.region).map(city=>city.region))].sort((a,b)=>a.localeCompare(b,lang));schemeFillSelect($('schemeRegion'),regionList.map(value=>({value,label:value})),'Оберіть регіон');const cityList=cities.filter(city=>city.country===country&&city.is_published).map(city=>({value:city.id,label:city.name}));schemeFillSelect($('schemeCity'),cityList,'Оберіть місто')}
+function schemeScopeLabel(item){if(item.scope==='city'){const city=cities.find(row=>row.id===item.city_id);return city?city.name:'Місто'}if(item.scope==='region')return item.region||'Регіон';return'Вся мережа'}
+function schemeDateLabel(date,precision){if(!date)return'';const parts=String(date).split('-');if(precision==='year')return parts[0];if(precision==='month')return parts[1]+'.'+parts[0];return parts.reverse().join('.')+(precision==='approx'?' ≈':'')}
+function drawSchemeCards(targetId,emptyId,items,emptyText){const target=$(targetId);const cards=items.map(item=>{const card=document.createElement('a');card.className='scheme-card';card.href=db.storage.from('schemes').getPublicUrl(item.path).data.publicUrl;card.target='_blank';card.rel='noopener noreferrer';const image=document.createElement('img');image.src=card.href;image.alt=item.name||'Схема';image.loading='lazy';const body=document.createElement('div');body.className='scheme-card-body';const title=document.createElement('div');title.className='scheme-card-title';title.textContent=item.name||'Схема';const meta=document.createElement('div');meta.className='scheme-card-meta';meta.textContent=[item.country,schemeScopeLabel(item),[schemeDateLabel(item.valid_from,item.valid_from_precision),schemeDateLabel(item.valid_to,item.valid_to_precision)].filter(Boolean).join(' — ')].filter(Boolean).join(' · ');body.append(title,meta);if(item.author_name){const author=document.createElement('div');author.className='scheme-card-meta';author.textContent=(item.is_author?'Автор: ':'Завантажив: ')+item.author_name;body.appendChild(author)}if(item.first_comment){const comment=document.createElement('div');comment.className='scheme-card-meta';comment.textContent=item.first_comment;body.appendChild(comment)}card.append(image,body);return card});target.replaceChildren(...cards);const empty=$(emptyId);empty.textContent=emptyText;empty.classList.toggle('hidden',items.length>0)}
+async function loadCitySchemes(cityId){const city=cities.find(item=>item.id===cityId);if(!city)return;const empty=$('citySchemeEmpty');empty.textContent=tr('Завантаження схем…');empty.classList.remove('hidden');const result=await db.from('schemes').select('*').eq('status','approved').eq('country',city.country||'').order('created_at',{ascending:false}).limit(500);if(result.error){drawSchemeCards('citySchemeGrid','citySchemeEmpty',[],'Не вдалося завантажити схеми. Перевірте таблицю схем у Supabase.');empty.title=result.error.message;return}const rows=(result.data||[]).filter(item=>item.scope==='network'||item.scope==='region'&&item.region===city.region||item.scope==='city'&&item.city_id===cityId);drawSchemeCards('citySchemeGrid','citySchemeEmpty',rows,'Схем для цього міста поки немає')}
+async function loadSchemesPage(){schemeFillCountries();const country=$('schemeCountryFilter').value,cityId=$('schemeCityFilter').value;let query=db.from('schemes').select('*').eq('status','approved').order('created_at',{ascending:false}).limit(500);if(country)query=query.eq('country',country);if(cityId)query=query.or('city_id.eq.'+cityId+',scope.eq.network');const result=await query;if(result.error){drawSchemeCards('schemeGrid','schemeEmpty',[],'Не вдалося завантажити схеми. Спочатку застосуйте SQL-налаштування schemes у Supabase.');$('schemeEmpty').title=result.error.message;return}let rows=result.data||[];if(cityId){const city=cities.find(item=>item.id===cityId);rows=rows.filter(item=>item.scope==='network'||item.scope==='region'&&item.region===city?.region||item.scope==='city'&&item.city_id===cityId)}drawSchemeCards('schemeGrid','schemeEmpty',rows,'Схем поки немає')}
+function openSchemes(){schemeReturnCityId=null;showPage('schemesView','#schemes');schemeFillCountries();loadSchemesPage()}
+function openSchemeUpload(cityId=null){if(!me.uid){openModal('login');return}schemeReturnCityId=cityId||null;schemeUpReset();schemeFillCountries();const city=cities.find(item=>item.id===cityId);if(city){$('schemeCountry').value=city.country||'';$('schemeScope').value='city';schemeSyncScope();$('schemeCity').value=city.id}else{$('schemeScope').value='network';schemeSyncScope()}showPage('schemeUploadView','#scheme-upload')}
+function schemeUpReset(){schemeResetFile();$('schemeUp').reset();$('schemeScope').value='network';$('schemeFirstComment').checked=false;$('schemeOwn').checked=true;$('schemeCommentWrap').classList.add('hidden');$('schemeAuthorWrap').classList.add('hidden');$('schemeContextFields').classList.add('hidden');$('schemeRegionWrap').classList.add('hidden');$('schemeCityWrap').classList.add('hidden');$('schemeContextToggle').textContent=tr('Додати прив’язку');schemeMsg('')}
+async function saveScheme(event){event.preventDefault();schemeMsg('');const{data:sessionResult}=await db.auth.getSession();if(!sessionResult.session){schemeMsg('Увійдіть, щоб завантажити схему');return}const file=schemeFileObject;if(!file){schemeMsg('Оберіть файл схеми');return}const name=$('schemeName').value.trim(),country=$('schemeCountry').value,scope=$('schemeScope').value,region=scope==='region'?$('schemeRegion').value:null,cityId=scope==='city'?$('schemeCity').value:null;if(!name||!country){schemeMsg('Заповніть назву та країну');return}if(scope==='region'&&!region){schemeMsg('Оберіть регіон');return}if(scope==='city'&&!cityId){schemeMsg('Оберіть місто');return}if(!$('schemeOwn').checked&&!$('schemeAuthor').value.trim()){schemeMsg('Вкажіть автора схеми');$('schemeAuthor').focus();return}let from,to;try{from=schemeDate('schemeFrom');to=schemeDate('schemeTo')}catch(error){schemeMsg(error.message);return}if(from.date&&to.date&&from.date>to.date){schemeMsg('Дата «Актуальна з» не може бути пізніше дати «Актуальна по»');return}const uid=sessionResult.session.user.id,id=crypto.randomUUID(),extension={'image/jpeg':'jpg','image/png':'png','image/gif':'gif'}[file.type];if(!extension){schemeMsg('Дозволені формати JPEG, PNG або GIF');return}const path=uid+'/'+id+'.'+extension,button=$('schemeSubmit');button.disabled=true;schemeMsg('Завантаження файлу…',true);try{const upload=await db.storage.from('schemes').upload(path,file,{contentType:file.type,cacheControl:'31536000',upsert:false});if(upload.error)throw upload.error;const contextCityId=$('schemeContextFields').classList.contains('hidden')?null:$('schemeContextCity').value||null;const payload={id,uploader_id:uid,author_name:$('schemeOwn').checked?(me.name||sessionResult.session.user.email||'Користувач'):$('schemeAuthor').value.trim(),is_author:$('schemeOwn').checked,country,scope,region,city_id:cityId,name,category:$('schemeCategory').value,valid_from:from.date,valid_from_precision:from.precision,valid_to:to.date,valid_to_precision:to.precision,path,file_name:file.name,mime_type:file.type,size_bytes:file.size,first_comment:$('schemeFirstComment').checked?$('schemeComment').value.trim()||null:null,context_city_id:contextCityId,context_route_id:contextCityId?$('schemeContextRoute').value||null:null,status:'approved'};const{error}=await db.from('schemes').insert(payload);if(error){await db.storage.from('schemes').remove([path]);throw error}schemeMsg('Схему завантажено',true);if(schemeReturnCityId){const target=schemeReturnCityId;showCity(target);document.querySelector('.cv-tab[data-tab="schemes"]').click();await loadCitySchemes(target)}else{showPage('schemesView','#schemes');await loadSchemesPage()}}catch(error){schemeMsg(error.message||'Не вдалося завантажити схему')}finally{button.disabled=false}}
 function openGallery() {
   showPage('galleryView', '#gallery');
   renderGallery();
   loadGallery();
 }
 $('openGallery').addEventListener('click', openGallery);
+$('openSchemes').addEventListener('click',openSchemes);
+$('schemeUploadOpen').addEventListener('click',()=>openSchemeUpload());
+$('citySchemeUpload').addEventListener('click',()=>openSchemeUpload(currentId));
+$('schemePick').addEventListener('click',()=>$('schemeFile').click());
+$('schemeFile').addEventListener('change',event=>schemeAcceptFile(event.target.files&&event.target.files[0]));
+$('schemeRemove').addEventListener('click',schemeResetFile);
+$('schemeClear').addEventListener('click',schemeUpReset);
+$('schemeCancel').addEventListener('click',()=>{if(schemeReturnCityId)showCity(schemeReturnCityId);else openSchemes()});
+$('schemeUp').addEventListener('submit',saveScheme);
+$('schemeScope').addEventListener('change',schemeSyncScope);
+$('schemeCountry').addEventListener('change',schemeSyncScope);
+$('schemeOwn').addEventListener('change',()=>$('schemeAuthorWrap').classList.toggle('hidden',$('schemeOwn').checked));
+$('schemeFirstComment').addEventListener('change',()=>$('schemeCommentWrap').classList.toggle('hidden',!$('schemeFirstComment').checked));
+$('schemeContextToggle').addEventListener('click',()=>{const fields=$('schemeContextFields');fields.classList.toggle('hidden');$('schemeContextToggle').textContent=fields.classList.contains('hidden')?tr('Додати прив’язку'):tr('Прибрати прив’язку')});
+$('schemeContextCity').addEventListener('change',async()=>{const id=$('schemeContextCity').value;schemeFillSelect($('schemeContextRoute'),[],'Не вказано');if(!id)return;const result=await db.from('routes').select('id,line,name').eq('city_id',id).order('line').limit(500);if(result.error){schemeMsg('Не вдалося завантажити маршрути: '+result.error.message);return}schemeFillSelect($('schemeContextRoute'),(result.data||[]).map(route=>({value:route.id,label:[route.line,route.name].filter(Boolean).join(' · ')})),'Не вказано')});
+$('schemeCountryFilter').addEventListener('change',()=>{const country=$('schemeCountryFilter').value;const citiesForCountry=cities.filter(city=>city.is_published&&(!country||city.country===country)).map(city=>({value:city.id,label:[city.name,city.region].filter(Boolean).join(' · ')}));schemeFillSelect($('schemeCityFilter'),[{value:'',label:'Усі міста'},...citiesForCountry],'Усі міста');loadSchemesPage()});
+$('schemeCityFilter').addEventListener('change',loadSchemesPage);
+const schemeDrop=$('schemeDrop');['dragenter','dragover'].forEach(type=>schemeDrop.addEventListener(type,event=>{event.preventDefault();schemeDrop.classList.add('drag')}));['dragleave','drop'].forEach(type=>schemeDrop.addEventListener(type,event=>{event.preventDefault();schemeDrop.classList.remove('drag')}));schemeDrop.addEventListener('drop',event=>schemeAcceptFile(event.dataTransfer&&event.dataTransfer.files&&event.dataTransfer.files[0]));
 
 /* ---------- Сторінка фото ---------- */
 let ppCur = null;
