@@ -1,0 +1,110 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  { auth: { persistSession: false, autoRefreshToken: false } },
+);
+
+// Рекурсивно удаляет всё из папки пользователя (включая подпапки)
+async function removeFolder(bucket: string, folder: string): Promise<void> {
+  while (true) {
+    const { data, error } = await admin.storage.from(bucket).list(folder, { limit: 100 });
+    if (error) throw error;
+    if (!data?.length) return;
+    const files: string[] = [];
+    for (const item of data) {
+      const path = `${folder}/${item.name}`;
+      if (item.id === null) await removeFolder(bucket, path); // это подпапка
+      else files.push(path);
+    }
+    if (files.length) {
+      const res = await admin.storage.from(bucket).remove(files);
+      if (res.error) throw res.error;
+      if (!res.data?.length) throw new Error("Could not delete files");
+    }
+  }
+}
+
+// Письмо с причиной (необязательно: работает, если задан RESEND_API_KEY)
+async function sendMail(to: string, reason: string): Promise<string | null> {
+  const key = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("MAIL_FROM");
+  if (!key || !from) return "пошту не налаштовано";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to,
+        subject: "TransportPhotos: ваш акаунт видалено",
+        text: `Ваш акаунт видалено адміністрацією.\nПричина: ${reason}`,
+      }),
+    });
+    return res.ok ? null : `помилка відправки (${res.status})`;
+  } catch {
+    return "помилка відправки";
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    // 1. Кто вызывает
+    const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
+    const { data: auth, error: authError } = await admin.auth.getUser(token);
+    if (authError || !auth.user) return json({ error: "Unauthorized" }, 401);
+
+    const body = await req.json().catch(() => null);
+    const target = body?.target;
+    const reason = String(body?.reason ?? "").trim().slice(0, 1000);
+    if (typeof target !== "string" || !/^[0-9a-f-]{36}$/i.test(target) || !reason) {
+      return json({ error: "Bad request" }, 400);
+    }
+
+    // 2. Права: берём из базы, а не из запроса
+    const { data: rows, error: rowsError } = await admin
+      .from("profiles").select("id, role, banned").in("id", [auth.user.id, target]);
+    if (rowsError) throw rowsError;
+    const me = rows?.find((r) => r.id === auth.user.id);
+    const victim = rows?.find((r) => r.id === target);
+    if (!victim) return json({ error: "User not found" }, 404);
+    if (
+      !me || me.banned || !["admin", "owner"].includes(me.role) ||
+      target === auth.user.id || victim.role === "owner" ||
+      (victim.role === "admin" && me.role !== "owner")
+    ) {
+      return json({ error: "Forbidden" }, 403);
+    }
+
+    const { data: found } = await admin.auth.admin.getUserById(target);
+    const email = found?.user?.email;
+
+    // 3. Сначала файлы (иначе Supabase не даст удалить пользователя), потом аккаунт
+    await removeFolder("photos", target);
+    await removeFolder("avatars", target);
+    const { error: delError } = await admin.auth.admin.deleteUser(target);
+    if (delError) throw delError;
+
+    // 4. Письмо
+    const mailError = email ? await sendMail(email, reason) : "немає email";
+    return json({ ok: true, mail_error: mailError });
+  } catch (e) {
+    console.error(e);
+    return json({ error: e instanceof Error ? e.message : "Internal error" }, 500);
+  }
+});
