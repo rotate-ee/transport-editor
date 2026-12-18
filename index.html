@@ -3317,6 +3317,7 @@ body.maintenance-active{overflow:hidden}
   <div class="veh-page-back"><button class="btn light" id="vpBack" type="button">Назад</button></div>
   <div class="veh-page-heading"><div class="veh-page-id"><span id="vpFleet" class="veh-page-fleet hidden"></span><span id="vpPlate" class="veh-page-plate hidden"></span></div><div class="veh-page-name"><h1 id="vpModel">Транспортний засіб</h1><span id="vpYear"></span></div><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpSuggest" type="button">Запропонувати правку</button></div>
   <div class="veh-page-location" id="vpLocation"></div>
+  <section id="vpHistoryTextSection" class="hidden"><h2 class="veh-section-title">Історія</h2><p id="vpHistoryText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></section>
   <h2 class="veh-section-title">Історія транспортного засобу</h2><div class="veh-history-scroll"><table class="veh-history-table"><thead><tr><th>Місто / регіон</th><th>Підприємство</th><th>Держномер</th><th>Статус запису</th><th>Надійшов</th><th>Початок роботи</th><th>Списаний</th></tr></thead><tbody id="vpHistory"></tbody></table></div>
   <h2 class="veh-section-title">Характеристики</h2><div class="veh-facts" id="vpFacts"></div>
   <h2 class="veh-section-title">Фотографії цього ТЗ</h2><div id="vpPhotoGrid" class="ph-grid"></div><p id="vpPhotoEmpty" class="cv-empty">Пов’язаних фотографій поки немає.</p>
@@ -3539,7 +3540,8 @@ body.maintenance-active{overflow:hidden}
         <label>Надійшов (мм.рррр)<input id="vehArrived" type="text" maxlength="20"></label>
         <label>Списаний (мм.рррр)<input id="vehWrittenOff" type="text" maxlength="20"></label>
         <div class="veh-pick full"><span>Статус</span><button class="dd-btn" id="vehStatusBtn" type="button"><span class="dd-label"></span><i class="dd-arrow"></i></button></div>
-        <label class="full">Примітка<textarea id="vehNote" rows="3" maxlength="1000"></textarea></label>
+         <label class="full">Примітка<textarea id="vehNote" rows="3" maxlength="1000"></textarea></label>
+         <label class="full">Історія<textarea id="vehHistoryText" rows="5" maxlength="10000" placeholder="Попередні підприємства, ремонти та інші події"></textarea></label>
       </div>
       <div class="city-foot">
         <p id="vehMsg" class="msg"></p>
@@ -5430,6 +5432,7 @@ function openVehForm(v) {
   $('vehArrived').value = v && v.arrived ? v.arrived : '';
   $('vehWrittenOff').value = v && v.written_off ? v.written_off : '';
   $('vehNote').value = v && v.note ? v.note : '';
+  $('vehHistoryText').value = v && v.history ? v.history : '';
   setVehType(v ? v.vehicle_type : null);
   setVehStatus(v ? v.status : 'active');
   $('vehDelete').classList.toggle('hidden', !v);
@@ -5445,6 +5448,8 @@ function openVehInfo(v, editable) { openVehicleProfile(v, editable); }
 let vehPageReturn = null, vehPageCurrent = null, vehPageEditable = false;
 function addVehHistoryRow(rows, cityName, entName, plate, status, arrived, startDate, writtenOff) { const tr=document.createElement('tr'); [cityName||'—',entName||'—'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});const plateCell=document.createElement('td'),plateBadge=document.createElement('span');plateBadge.className='veh-history-plate';plateBadge.textContent=cleanVehicleNumber(plate)||'—';plateBadge.style.setProperty('--vc',statColor(VEH_STATUSES,status));plateCell.appendChild(plateBadge);tr.appendChild(plateCell);const stateCell=document.createElement('td'),state=VEH_STATUSES.find(x=>x.key===status);stateCell.textContent=state?state.name:'Не вказаний';tr.appendChild(stateCell);[arrived||'-',startDate||'-',writtenOff||'-'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});rows.push(tr); }
 function openVehicleProfile(v, editable=false, sourcePhoto=null) {
+  $('vpHistoryText').textContent = v.history || '';
+  $('vpHistoryTextSection').classList.toggle('hidden', !String(v.history || '').trim());
   if(!vehPageReturn)vehPageReturn={page:PAGES.find(id=>!$(id).classList.contains('hidden'))||null,cityId:currentId,ent:curEnt,photo:ppCur,hash:location.hash};
   vehPageCurrent=v;vehPageEditable=editable;vhCur=v;const fleet=String(v.fleet_no||'').trim(),plate=String(v.plate_no||'').trim();
   $('vpFleet').textContent=fleet;$('vpFleet').classList.toggle('hidden',!fleet);$('vpPlate').textContent=plate;$('vpPlate').classList.toggle('hidden',!plate);const vehicleColor=statColor(VEH_STATUSES,v.status);$('vpFleet').style.setProperty('--vc',vehicleColor);$('vpPlate').style.setProperty('--vc',vehicleColor);
@@ -5600,7 +5605,8 @@ $('vehForm').addEventListener('submit', async ev => {
     arrived: t('vehArrived'),
     written_off: t('vehWrittenOff'),
     status: vehStatus,
-    note: t('vehNote')
+    note: t('vehNote'),
+    history: t('vehHistoryText')
   };
   $('vehSubmit').disabled = true;
   let error;
