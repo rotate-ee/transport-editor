@@ -3477,6 +3477,7 @@ body.maintenance-active{overflow:hidden}
       <input id="loginPassword" type="password" placeholder="Пароль" autocomplete="current-password" required>
       <button class="btn dark" id="loginSubmit" type="submit">Увійти</button>
       <p id="loginMsg" class="msg"></p>
+      <p class="switch"><button class="link" id="toForgot" type="button">Забули пароль?</button></p>
       <p class="switch">Немає акаунта? <button class="link" id="toRegister" type="button">Реєстрація</button></p>
     </form>
 
@@ -3491,6 +3492,28 @@ body.maintenance-active{overflow:hidden}
       <button class="btn dark" id="regSubmit" type="submit">Створити акаунт</button>
       <p id="regMsg" class="msg"></p>
       <p class="switch">Вже є акаунт? <button class="link" id="toLogin" type="button">Увійти</button></p>
+    </form>
+
+    <form id="forgotForm" class="view">
+      <h2>Відновлення пароля</h2>
+      <p class="pending-text">Вкажіть email акаунта. Ми надішлемо лист із посиланням і кодом для зміни пароля.</p>
+      <input id="forgotEmail" type="email" placeholder="Email" autocomplete="email" required>
+      <button class="btn dark" id="forgotSubmit" type="submit">Надіслати лист</button>
+      <p id="forgotMsg" class="msg"></p>
+      <p class="switch"><button class="link" id="forgotHaveCode" type="button">У мене вже є код з листа</button></p>
+      <p class="switch"><button class="link" id="forgotToLogin" type="button">Назад до входу</button></p>
+    </form>
+
+    <form id="resetForm" class="view">
+      <h2>Новий пароль</h2>
+      <p id="resetHint" class="pending-text"></p>
+      <input id="resetEmail" type="email" placeholder="Email" autocomplete="email" class="hidden">
+      <input id="resetCode" type="text" inputmode="numeric" maxlength="10" placeholder="Код з листа" autocomplete="one-time-code" class="hidden">
+      <input id="resetPassword" type="password" placeholder="Новий пароль (8–64, a-z, 0-9)" autocomplete="new-password" minlength="8" maxlength="64" required>
+      <input id="resetPassword2" type="password" placeholder="Повторіть пароль" autocomplete="new-password" minlength="8" maxlength="64" required>
+      <button class="btn dark" id="resetSubmit" type="submit">Змінити пароль</button>
+      <p id="resetMsg" class="msg"></p>
+      <button class="btn light" id="resetCancel" type="button">Скасувати</button>
     </form>
 
     <form id="cityForm" class="view">
@@ -3813,6 +3836,17 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   }
 });
 
+// Посилання з листа відновлення: #access_token=...&type=recovery (або #error=...).
+// Забираємо параметри одразу і чистимо адресу, щоб роутер сайту не сприйняв їх за навігацію.
+const recoveryParams = (() => {
+  const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (p.get('type') === 'recovery' || p.get('error_code') || p.get('error')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    return p;
+  }
+  return null;
+})();
+
 const $ = id => document.getElementById(id);
 function makeUiIcon(name, small=false) {
   const icon = document.createElement('i');
@@ -3888,7 +3922,7 @@ function escapeLikePattern(value) { return String(value).replace(/[\\%_]/g,'\\$&
 const placeholder = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#d9d9d9"/><circle cx="22" cy="17" r="8" fill="#9a9a9a"/><path d="M6 44c0-10 7-16 16-16s16 6 16 16z" fill="#9a9a9a"/></svg>');
 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const maxSize = 2 * 1024 * 1024;
-const views = { login: $('loginForm'), register: $('registerForm'), pending: $('pendingView'), city: $('cityForm'), pick: $('pickView'), reason: $('reasonView'), notif: $('notifView'), ent: $('entForm'), veh: $('vehForm'), route: $('routeForm'), routeInfo: $('routeInfo'), settings: $('settingsView'), dup: $('dupForm'), ban: $('banView'), vehInfo: $('vehInfo'), import: $('importView'), photoUp: $('photoUp'), photoView: $('photoView'), transfer: $('transferForm'), confirmed: $('confirmedView') };
+const views = { login: $('loginForm'), register: $('registerForm'), pending: $('pendingView'), city: $('cityForm'), pick: $('pickView'), reason: $('reasonView'), notif: $('notifView'), ent: $('entForm'), veh: $('vehForm'), route: $('routeForm'), routeInfo: $('routeInfo'), settings: $('settingsView'), dup: $('dupForm'), ban: $('banView'), vehInfo: $('vehInfo'), import: $('importView'), photoUp: $('photoUp'), photoView: $('photoView'), transfer: $('transferForm'), confirmed: $('confirmedView'), forgot: $('forgotForm'), reset: $('resetForm') };
 
 let me = { uid: null, role: null };
 window.LANG = window.LANG || {};
@@ -4278,6 +4312,137 @@ $('registerForm').addEventListener('submit', async e => {
   showView('pending');
   startPolling();
 });
+
+/* ===== Відновлення пароля (email-лист / код) ===== */
+let recovery = null; // { mode: 'code' | 'session', email }
+
+function passwordProblem(pw, pw2) {
+  if (!/^[\x21-\x7E]{8,64}$/.test(pw)) return 'Пароль: 8–64 символи, лише латиниця, цифри та знаки, без пробілів';
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Пароль має містити літеру і цифру';
+  if (pw !== pw2) return 'Паролі не збігаються';
+  return '';
+}
+
+const cooldownTimers = new WeakMap();
+function cooldown(btn, label, seconds) {
+  clearInterval(cooldownTimers.get(btn));
+  const until = Date.now() + seconds * 1000;
+  const tick = () => {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    if (left > 0) { btn.disabled = true; btn.textContent = label + ' (' + left + ')'; return; }
+    clearInterval(cooldownTimers.get(btn));
+    btn.disabled = false; btn.textContent = label;
+  };
+  tick();
+  cooldownTimers.set(btn, setInterval(tick, 1000));
+}
+
+function authErrorText(error, fallback) {
+  const m = (error && error.message) || '';
+  if (/rate limit|seconds|too many/i.test(m)) return 'Забагато спроб, спробуйте трохи пізніше';
+  if (/expired|invalid|token/i.test(m)) return 'Невірний або прострочений код';
+  return m || fallback;
+}
+
+function openReset(mode, email) {
+  recovery = { mode, email: email || '' };
+  const needCode = mode === 'code';
+  $('resetEmail').classList.toggle('hidden', !needCode);
+  $('resetCode').classList.toggle('hidden', !needCode);
+  $('resetEmail').required = needCode;
+  $('resetCode').required = needCode;
+  $('resetEmail').value = email || '';
+  $('resetCode').value = '';
+  $('resetPassword').value = '';
+  $('resetPassword2').value = '';
+  $('resetHint').textContent = needCode
+    ? 'Введіть код із листа і новий пароль. Якщо ви перейшли за посиланням з листа, ця форма відкриється автоматично.'
+    : 'Задайте новий пароль для акаунта.';
+  openModal('reset');
+  setMsg($('resetMsg'), '');
+}
+
+$('toForgot').addEventListener('click', () => {
+  $('forgotEmail').value = $('loginEmail').value.trim();
+  openModal('forgot');
+});
+$('forgotToLogin').addEventListener('click', () => openModal('login'));
+$('forgotHaveCode').addEventListener('click', () => openReset('code', $('forgotEmail').value.trim()));
+$('resetCancel').addEventListener('click', async () => {
+  const wasSession = recovery && recovery.mode === 'session';
+  recovery = null;
+  closeModal();
+  // Сесію, відкриту лише для зміни пароля, не залишаємо без згоди користувача
+  if (wasSession) { try { await db.auth.signOut(); } catch (e) {} }
+});
+
+$('forgotForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  setMsg($('forgotMsg'), '');
+  const email = $('forgotEmail').value.trim();
+  if (!email) return;
+  $('forgotSubmit').disabled = true;
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) {
+      setMsg($('forgotMsg'), authErrorText(error, 'Не вдалося надіслати лист'));
+      $('forgotSubmit').disabled = false;
+      return;
+    }
+    setMsg($('forgotMsg'), 'Якщо такий email зареєстровано, ми надіслали лист. Перейдіть за посиланням або введіть код нижче.', true);
+    cooldown($('forgotSubmit'), 'Надіслати лист ще раз', 60);
+    openReset('code', email);
+  } catch (err) {
+    setMsg($('forgotMsg'), err.message || 'Не вдалося надіслати лист');
+    $('forgotSubmit').disabled = false;
+  }
+});
+
+$('resetForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!recovery) return;
+  setMsg($('resetMsg'), '');
+  const pw = $('resetPassword').value, pw2 = $('resetPassword2').value;
+  const problem = passwordProblem(pw, pw2);
+  if (problem) { setMsg($('resetMsg'), problem); return; }
+  $('resetSubmit').disabled = true;
+  try {
+    if (recovery.mode === 'code') {
+      const email = $('resetEmail').value.trim(), token = $('resetCode').value.trim();
+      if (!email || !/^\d{6,10}$/.test(token)) { setMsg($('resetMsg'), 'Вкажіть email і код з листа'); return; }
+      const { error } = await db.auth.verifyOtp({ email, token, type: 'recovery' });
+      if (error) { setMsg($('resetMsg'), authErrorText(error, 'Не вдалося перевірити код')); return; }
+      recovery.mode = 'session';
+    }
+    const { error } = await db.auth.updateUser({ password: pw });
+    if (error) {
+      if (/same|different/i.test(error.message)) setMsg($('resetMsg'), 'Новий пароль має відрізнятися від старого');
+      else setMsg($('resetMsg'), authErrorText(error, 'Не вдалося змінити пароль'));
+      return;
+    }
+    recovery = null;
+    $('resetForm').reset();
+    closeModal();
+    alert('Пароль змінено. Ви ввійшли в акаунт.');
+  } catch (err) {
+    setMsg($('resetMsg'), err.message || 'Не вдалося змінити пароль');
+  } finally {
+    $('resetSubmit').disabled = false;
+  }
+});
+
+/* --- Перехід за посиланням з листа --- */
+if (recoveryParams) {
+  (async () => {
+    const at = recoveryParams.get('access_token'), rt = recoveryParams.get('refresh_token');
+    if (recoveryParams.get('type') === 'recovery' && at && rt) {
+      const { error } = await db.auth.setSession({ access_token: at, refresh_token: rt });
+      if (!error) { openReset('session'); return; }
+    }
+    openModal('forgot');
+    setMsg($('forgotMsg'), 'Посилання недійсне або прострочене. Запросіть новий лист.');
+  })();
+}
 
 $('avatarChange').addEventListener('change', async e => {
   const file = e.target.files[0];
