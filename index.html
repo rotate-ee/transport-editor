@@ -3084,6 +3084,8 @@ body.maintenance-active{overflow:hidden}
             <b id="viEditor"></b>
           </div>
           <div class="cv-btns">
+            <button class="btn cv-yellow" id="cityFleetJump" type="button">Флот</button>
+            <button class="btn light" id="cityStatsJump" type="button">Статистика</button>
             <div id="viActions" class="cv-act hidden">
               <button class="btn dark" id="editCity" type="button">Редагувати</button>
             </div>
@@ -3103,8 +3105,10 @@ body.maintenance-active{overflow:hidden}
 
       <div class="cv-tabs">
         <button class="cv-tab active" data-tab="photos" type="button">Фотографії</button>
+        <button class="cv-tab" data-tab="fleet" type="button">Флот</button>
         <button class="cv-tab" data-tab="enterprises" type="button">Підприємства</button>
         <button class="cv-tab" data-tab="routes" type="button">Маршрути</button>
+        <button class="cv-tab" data-tab="statistics" type="button">Статистика</button>
         <button class="cv-tab" data-tab="schemes" type="button">Схеми</button>
         <button class="cv-tab" data-tab="about" type="button">Опис</button>
       </div>
@@ -3118,6 +3122,25 @@ body.maintenance-active{overflow:hidden}
         </div>
         <div id="phGrid" class="ph-grid"></div>
         <p id="phEmpty" class="cv-empty">Фотографій поки немає</p>
+      </div>
+      <div class="cv-tabpane hidden" id="tab-fleet">
+        <div class="city-fleet-filters">
+          <select id="cfType" aria-label="Вид транспорту"></select>
+          <select id="cfModel" aria-label="Модель"></select>
+          <select id="cfStatus" aria-label="Стан ТЗ"></select>
+          <select id="cfPurpose" aria-label="Призначення"></select>
+          <input id="cfSearch" type="search" placeholder="Бортовий / державний №">
+        </div>
+        <div class="city-fleet-tools"><label><input id="cfPreview" type="checkbox" checked> Показувати прев’ю</label><span id="cfCount"></span></div>
+        <div class="city-fleet-pages" id="cfPages"></div>
+        <div class="city-fleet-scroll"><table class="city-fleet-table"><thead><tr><th id="cfPreviewHead">Прев’ю</th><th>Бортовий №</th><th>Державний номер</th><th>Модель</th><th>Виготовлено</th><th>Зав. №</th><th>VIN-код</th><th>Від</th><th>До</th><th>Підприємство</th><th>Стан</th></tr></thead><tbody id="cfRows"></tbody></table></div>
+        <p id="cfMessage" class="cv-empty" aria-live="polite"></p>
+      </div>
+      <div class="cv-tabpane hidden" id="tab-statistics">
+        <h3>Флот за видом транспорту та моделями</h3>
+        <div class="city-fleet-filters"><select id="csType" aria-label="Вид транспорту"></select><select id="csPurpose" aria-label="Призначення"></select></div>
+        <div class="city-fleet-scroll"><table class="city-fleet-table"><thead id="csHead"></thead><tbody id="csRows"></tbody></table></div>
+        <p id="csMessage" class="cv-empty" aria-live="polite"></p>
       </div>
       <div class="cv-tabpane hidden" id="tab-enterprises">
         <div class="ent-bar">
@@ -8982,6 +9005,226 @@ async function loadMaintenanceMode(){
   document.querySelector('nav').setAttribute('aria-hidden','true');document.querySelector('main').setAttribute('aria-hidden','true');$('overlay').setAttribute('aria-hidden','true');
 }
 loadMaintenanceMode();
+
+</script>
+<style>
+.city-fleet-filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.city-fleet-filters select,.city-fleet-filters input{min-height:38px;padding:7px 10px;border:1px solid var(--border);border-radius:5px;background:var(--surface-2);color:var(--text);flex:1 1 150px;min-width:0}
+.city-fleet-tools,.city-fleet-pages{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.city-fleet-tools label{display:flex;align-items:center;gap:6px}
+.city-fleet-pages button{padding:6px 10px;border:1px solid var(--border);border-radius:5px;background:var(--surface-2);color:var(--text);cursor:pointer}
+.city-fleet-pages button:disabled{opacity:.45;cursor:default}
+.city-fleet-scroll{overflow:auto;max-width:100%}
+.city-fleet-table{border-collapse:collapse;width:100%;font-size:14px}
+.city-fleet-table th,.city-fleet-table td{border:1px solid var(--border);padding:9px 12px;text-align:left;white-space:nowrap}
+.city-fleet-table th{background:var(--surface-2);font-size:12px}
+.city-fleet-table tbody tr:nth-child(even){background:rgba(128,128,128,.07)}
+.cf-thumb,.cf-placeholder{width:86px;height:56px;border-radius:4px}
+.cf-thumb{object-fit:cover}.cf-placeholder{display:grid;place-items:center;background:rgba(128,128,128,.12)}
+.cf-link,.cs-expand{background:transparent;color:inherit;border:0;cursor:pointer;font:inherit;text-align:left;padding:0}
+.cf-link:hover,.cs-expand:hover{text-decoration:underline}
+.cs-group{font-weight:700;background:rgba(128,128,128,.16)}
+.cs-model{padding-left:28px!important}
+.cf-number{display:inline-block;padding:3px 7px;border:1px solid var(--vc,var(--border));border-radius:5px;color:var(--vc,var(--text));font-weight:700}
+#cityView .cv-top{gap:18px}
+#cityView .cv-top{align-items:stretch;padding:22px 24px;background:linear-gradient(110deg,rgba(128,128,128,.08),transparent)}
+#cityView .cv-side{width:clamp(210px,25%,380px);justify-content:center}
+#cityView .cv-photo{height:auto;aspect-ratio: 1.65;overflow:hidden;border-radius:7px}
+#cityView .cv-titlerow{align-items:center}
+#cityView .cv-tabs{border-bottom:1px solid var(--border);padding-inline:12px}
+#cityView .cv-tabpane{padding-top:16px}
+#cityView .cv-tabs{overflow-x:auto;flex-wrap:nowrap}
+#cityView .cv-tab{white-space:nowrap}
+@media(max-width:700px){#cityView .cv-top{flex-direction:column;padding:14px}#cityView .cv-side{width:100%}#cityView .cv-photo{max-height:220px}}
+
+</style>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const pageSize = 50;
+  let cityId = null, records = [], companies = new Map(), page = 0, generation = 0;
+  let loading = false, loaded = false, photos = null, photoLoading = false;
+  const expanded = new Set();
+  const text = value => String(value == null || value === '' ? '—' : value);
+  const typeName = key => (ENT_TYPES.find(x => x.key === key) || {}).name || key || 'Невідомо';
+  const statusName = key => (VEH_STATUSES.find(x => x.key === key) || {}).name || key || 'Невідомо';
+  const purposeName = key => key || 'Невідомо';
+  const unique = values => [...new Set(values.filter(Boolean))].sort((a,b) => String(a).localeCompare(String(b), 'uk', {numeric:true}));
+  function options(id, label, entries) {
+    const select = el(id), previous = select.value;
+    select.replaceChildren(new Option(label, ''), ...entries.map(([key, name]) => new Option(name, key)));
+    if ([...select.options].some(o => o.value === previous)) select.value = previous;
+  }
+  function setupFilters() {
+    const types = unique(records.map(v => v.vehicle_type)).map(k => [k,typeName(k)]);
+    const statuses = unique(records.map(v => v.status)).map(k => [k,statusName(k)]);
+    const purposes = unique(records.map(v => v.purpose)).map(k => [k,purposeName(k)]);
+    options('cfType','Всі види транспорту',types);
+    options('csType','Всі види транспорту',types);
+    options('cfStatus','Всі стани ТЗ',statuses);
+    options('cfPurpose','Всі призначення',purposes);
+    options('csPurpose','Всі призначення',purposes);
+    updateModels();
+  }
+  function updateModels() {
+    const type = el('cfType').value;
+    options('cfModel','Всі моделі',unique(records.filter(v => !type || v.vehicle_type === type).map(v => v.model)).map(k => [k,k]));
+  }
+  function message(value) {
+    el('cfMessage').textContent = value;
+    el('csMessage').textContent = value;
+    el('cfMessage').classList.toggle('hidden', !value);
+    el('csMessage').classList.toggle('hidden', !value);
+  }
+  async function fetchPages(table, id, token) {
+    const result = [];
+    for (let from = 0; ; from += 1000) {
+      let query = db.from(table).select('*').eq('city_id',id);
+      if(table==='photos')query=query.eq('status','approved');
+      const {data,error} = await query.order('id').range(from,from+999);
+      if (token !== generation) return null;
+      if (error) throw error;
+      result.push(...(data || []));
+      if (!data || data.length < 1000) return result;
+    }
+  }
+  function active() {
+    return document.querySelector('.cv-tab.active')?.dataset.tab;
+  }
+  async function ensureCity() {
+    const id = currentId;
+    if (!id || (cityId === id && (loading || loaded))) return;
+    cityId = id; records = []; companies = new Map(); photos = null; photoLoading = false;
+    loaded = false; loading = true; page = 0; expanded.clear();
+    const token = ++generation;
+    el('cfRows').replaceChildren(); el('csRows').replaceChildren(); el('csHead').replaceChildren();
+    el('cfPages').replaceChildren(); el('cfCount').textContent = '';
+    message('Завантаження флоту…');
+    try {
+      const [data,companyRows] = await Promise.all([fetchPages('vehicles',id,token),fetchPages('enterprises',id,token)]);
+      if (!data || token !== generation) return;
+      records = data; companies=new Map((companyRows||[]).map(e=>[e.id,e.name])); loaded = true; setupFilters();
+      message(records.length ? '' : 'Транспортних засобів поки немає');
+      renderFleet(); renderStats();
+    } catch (error) {
+      if (token === generation) message('Не вдалося завантажити флот: '+(error.message || error));
+    } finally { if (token === generation) loading = false; }
+  }
+  function filtered() {
+    const type=el('cfType').value, model=el('cfModel').value, status=el('cfStatus').value;
+    const purpose=el('cfPurpose').value, query=el('cfSearch').value.trim().toLocaleLowerCase();
+    return records.filter(v => (!type || v.vehicle_type === type) && (!model || v.model === model)
+      && (!status || v.status === status) && (!purpose || v.purpose === purpose)
+      && (!query || [v.fleet_no,v.extra_no,v.plate_no,v.model,v.vin,v.factory_no].some(x => String(x||'').toLocaleLowerCase().includes(query))))
+      .sort((a,b) => String(a.fleet_no || a.plate_no || '').localeCompare(String(b.fleet_no || b.plate_no || ''),'uk',{numeric:true}));
+  }
+  function cell(row, value) {
+    const td=document.createElement('td'); td.textContent=text(value); row.appendChild(td); return td;
+  }
+  function vehicleButton(v, label) {
+    const button=document.createElement('button'); button.type='button'; button.className='cf-link'; button.textContent=text(label);
+    button.addEventListener('click',()=>openVehicleProfile(v,false)); return button;
+  }
+  function renderFleet() {
+    if (!loaded) return;
+    const list=filtered(), pages=Math.max(1,Math.ceil(list.length/pageSize));
+    page=Math.min(page,pages-1);
+    const preview=el('cfPreview').checked;
+    el('cfPreviewHead').classList.toggle('hidden',!preview);
+    el('cfCount').textContent='Записів: '+list.length.toLocaleString('uk-UA');
+    el('cfMessage').textContent=list.length?'':'Нічого не знайдено';
+    el('cfMessage').classList.toggle('hidden',!!list.length);
+    const rows=list.slice(page*pageSize,(page+1)*pageSize).map(v => {
+      const row=document.createElement('tr');
+      if(preview) {
+        const td=document.createElement('td'); td.dataset.vehicle=v.id; row.appendChild(td);
+        const photo=photos && photos.find(p => photoIsLinkedToVehicle(p,v));
+        if(photo) { const img=document.createElement('img');img.className='cf-thumb';img.loading='lazy';img.alt='';img.src=phUrl(photo);td.appendChild(img); }
+        else {const placeholder=document.createElement('span');placeholder.className='cf-placeholder';placeholder.textContent='—';td.appendChild(placeholder);}
+      }
+      const number=document.createElement('td'), button=vehicleButton(v,v.fleet_no || v.extra_no || '—');
+      button.classList.add('cf-number');button.style.setProperty('--vc',statColor(VEH_STATUSES,v.status));number.appendChild(button);row.appendChild(number);
+      cell(row,v.plate_no); const model=document.createElement('td');model.appendChild(vehicleButton(v,v.model));row.appendChild(model);
+      [v.build_year,v.factory_no,v.vin,v.arrived || v.start_date,v.written_off].forEach(x=>cell(row,x));
+      cell(row,companies.get(v.enterprise_id));
+      cell(row,statusName(v.status)); return row;
+    });
+    el('cfRows').replaceChildren(...rows);
+    const controls=el('cfPages');controls.replaceChildren();
+    function pageButton(label, target, disabled) {
+      const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;
+      b.addEventListener('click',()=>{page=target;renderFleet()});controls.appendChild(b);
+    }
+    pageButton('←',page-1,page===0);
+    const lo=Math.max(0,Math.min(page-2,pages-5)), hi=Math.min(pages,lo+5);
+    for(let i=lo;i<hi;i++)pageButton(String(i+1),i,i===page);
+    pageButton('→',page+1,page>=pages-1);
+    if(preview && photos===null && !photoLoading) loadPreviews();
+  }
+  async function loadPreviews() {
+    const token=generation;photoLoading=true;
+    try {
+      const data=await fetchPages('photos',cityId,token);
+      if(token!==generation || !data)return;
+      photos=data.filter(p=>p.status==='approved');
+      renderFleet();
+    } catch(error) {
+      if(token===generation){photos=[];el('cfCount').textContent+=' · Прев’ю недоступні';}
+    } finally {if(token===generation)photoLoading=false;}
+  }
+  function renderStats() {
+    if(!loaded)return;
+    const type=el('csType').value,purpose=el('csPurpose').value;
+    const list=records.filter(v=>(!type || v.vehicle_type===type)&&(!purpose || v.purpose===purpose));
+    const statusKeys=unique(list.map(v=>v.status));
+    if(list.some(v=>!v.status))statusKeys.push('');
+    const header=document.createElement('tr');
+    ['Вид транспорту та модель',...statusKeys.map(statusName),'Всього записів'].forEach(x=>{
+      const th=document.createElement('th');th.textContent=x;header.appendChild(th);
+    });
+    el('csHead').replaceChildren(header);
+    const groups=new Map();
+    list.forEach(v=>{const key=v.vehicle_type||'';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(v)});
+    const rows=[];
+    function countRow(label,items,cls,click) {
+      const row=document.createElement('tr');row.className=cls;
+      const first=cell(row,'');
+      if(click){const button=document.createElement('button');button.type='button';button.className='cs-expand';button.textContent=label;button.setAttribute('aria-expanded',String(expanded.has(click.key)));button.addEventListener('click',click.run);first.appendChild(button);}
+      else first.textContent=label;
+      statusKeys.forEach(k=>cell(row,items.filter(v=>(v.status||'')===k).length.toLocaleString('uk-UA')));
+      cell(row,items.length.toLocaleString('uk-UA'));rows.push(row);
+    }
+    [...groups.entries()].sort((a,b)=>typeName(a[0]).localeCompare(typeName(b[0]),'uk')).forEach(([key,items])=>{
+      const open=expanded.has(key);
+      countRow((open?'▾ ':'▸ ')+typeName(key),items,'cs-group',{key,run:()=>{open?expanded.delete(key):expanded.add(key);renderStats()}});
+      if(open) {
+        const models=new Map();items.forEach(v=>{const m=v.model||'Невідомо';if(!models.has(m))models.set(m,[]);models.get(m).push(v)});
+        [...models.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([m,entries])=>countRow(m,entries,'cs-model'));
+      }
+    });
+    el('csRows').replaceChildren(...rows);
+    el('csMessage').textContent=list.length?'':'Нічого не знайдено';
+    el('csMessage').classList.toggle('hidden',!!list.length);
+  }
+  ['cfType','cfModel','cfStatus','cfPurpose'].forEach(id=>el(id).addEventListener('change',()=>{
+    if(id==='cfType')updateModels();page=0;renderFleet();
+  }));
+  el('cfSearch').addEventListener('input',()=>{page=0;renderFleet()});
+  el('cfPreview').addEventListener('change',renderFleet);
+  ['csType','csPurpose'].forEach(id=>el(id).addEventListener('change',renderStats));
+  document.querySelectorAll('.cv-tab').forEach(tab=>tab.addEventListener('click',()=>{
+    if(['fleet','statistics'].includes(tab.dataset.tab))ensureCity();
+  }));
+  [['cityFleetJump','fleet'],['cityStatsJump','statistics']].forEach(([id,tab])=>{
+    el(id).addEventListener('click',()=>document.querySelector('.cv-tab[data-tab="'+tab+'"]').click());
+  });
+  const originalRenderCity=renderCity;
+  renderCity=function(...args){
+    const result=originalRenderCity.apply(this,args);
+    if(currentId!==cityId && ['fleet','statistics'].includes(active()))queueMicrotask(ensureCity);
+    return result;
+  };
+})();
 
 </script>
 </body>
