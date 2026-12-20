@@ -6,6 +6,9 @@
   weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
 
   dict: {
+    "Передати в інше депо": "Transfer to another depot",
+    "Передати маршрут": "Transfer route",
+    "Маршрут": "Route",
     "Bus": "Bus",
     "Trolleybus": "Trolleybus",
     "Tram / LRV": "Tram / LRV",
