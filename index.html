@@ -3618,6 +3618,19 @@ body.maintenance-active{overflow:hidden}
       </div>
     </form>
 
+    <form id="routeTransferForm" class="view">
+      <div class="city-head"><h2>Передати маршрут</h2></div>
+      <p class="pending-text" id="routeTransferSource"></p>
+      <div class="city-grid">
+        <label>Місто призначення *<select id="routeTransferCity" required></select></label>
+        <label>Підприємство призначення *<select id="routeTransferEnterprise" required></select></label>
+      </div>
+      <p id="routeTransferMsg" class="msg" aria-live="polite"></p>
+      <div class="city-foot">
+        <button class="btn light" id="routeTransferCancel" type="button">Скасувати</button>
+        <button class="btn dark" id="routeTransferSubmit" type="submit">Передати</button>
+      </div>
+    </form>
     <form id="transferForm" class="view">
       <div class="city-head"><h2>Передати транспортний засіб</h2></div>
       <p class="pending-text">Буде створено запис у новому підприємстві. Історія зв’яжеться за держномером і моделлю; за наявності VIN чи заводського номера вони також допоможуть підтвердити ТС.</p>
@@ -3687,6 +3700,7 @@ body.maintenance-active{overflow:hidden}
         </div>
       </div>
       <div class="city-foot">
+        <button class="btn light hidden" id="rcTransfer" type="button">Передати в інше депо</button>
         <button class="btn dark hidden" id="rcEdit" type="button">Редагувати</button>
         <button class="btn light" id="rcClose" type="button">Закрити</button>
       </div>
@@ -3925,6 +3939,7 @@ const maxSize = 2 * 1024 * 1024;
 const views = { login: $('loginForm'), register: $('registerForm'), pending: $('pendingView'), city: $('cityForm'), pick: $('pickView'), reason: $('reasonView'), notif: $('notifView'), ent: $('entForm'), veh: $('vehForm'), route: $('routeForm'), routeInfo: $('routeInfo'), settings: $('settingsView'), dup: $('dupForm'), ban: $('banView'), vehInfo: $('vehInfo'), import: $('importView'), photoUp: $('photoUp'), photoView: $('photoView'), transfer: $('transferForm'), confirmed: $('confirmedView'), forgot: $('forgotForm'), reset: $('resetForm') };
 
 let me = { uid: null, role: null };
+views.routeTransfer = $('routeTransferForm');
 window.LANG = window.LANG || {};
 const LANGS = ['uk', 'ru', 'en', 'by'];
 let lang = 'uk';
@@ -6105,6 +6120,7 @@ function openRouteInfo(r) {
   $('rcNote').textContent = r.note || '';
   $('rcNoteBox').classList.toggle('hidden', !r.note);
   $('rcEdit').classList.toggle('hidden', !canEditEnt() || !curEnt);
+  $('rcTransfer').classList.toggle('hidden', !canEditEnt() || !r.id);
   openModal('routeInfo');
 }
 
@@ -6136,6 +6152,44 @@ $('addRoute').addEventListener('click', () => openRouteForm(null));
 $('rcEdit').addEventListener('click', () => openRouteForm(curRoute));
 $('rcClose').addEventListener('click', closeModal);
 $('rtCancel').addEventListener('click', closeModal);
+
+let routeTransferSource=null,routeTransferRequest=0;
+async function fillRouteTransferEnterprises(){
+  const request=++routeTransferRequest,cityId=$('routeTransferCity').value,select=$('routeTransferEnterprise');
+  select.replaceChildren(new Option('Завантаження…',''));$('routeTransferSubmit').disabled=true;
+  if(!cityId){select.replaceChildren(new Option('Оберіть місто',''));return}
+  const {data,error}=await db.from('enterprises').select('id,name').eq('city_id',cityId).order('name');
+  if(request!==routeTransferRequest)return;
+  if(error){select.replaceChildren(new Option('Не вдалося завантажити підприємства',''));setMsg($('routeTransferMsg'),error.message);return}
+  const options=(data||[]).filter(e=>e.id!==routeTransferSource?.enterprise_id);
+  select.replaceChildren(new Option(options.length?'Оберіть підприємство':'Немає інших підприємств',''),...options.map(e=>new Option(e.name,e.id)));
+  $('routeTransferSubmit').disabled=!options.length;
+}
+$('rcTransfer').addEventListener('click',async()=>{
+  const r=curRoute;if(!r||!canEditEnt())return;
+  routeTransferSource=r;setMsg($('routeTransferMsg'),'');
+  $('routeTransferSource').textContent='Маршрут '+r.line+(r.name?' · '+r.name:'');
+  const list=cities.filter(c=>c.id===r.city_id||c.owner_id===me.uid||isStaff()||isCityEditor(c.id));
+  $('routeTransferCity').replaceChildren(new Option('Оберіть місто',''),...list.sort((a,b)=>a.name.localeCompare(b.name,'uk')).map(c=>new Option([c.name,c.region].filter(Boolean).join(' — '),c.id)));
+  $('routeTransferCity').value=r.city_id||'';
+  openModal('routeTransfer');await fillRouteTransferEnterprises();
+});
+$('routeTransferCity').addEventListener('change',()=>{setMsg($('routeTransferMsg'),'');fillRouteTransferEnterprises()});
+$('routeTransferCancel').addEventListener('click',()=>{routeTransferRequest++;closeModal()});
+$('routeTransferForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const r=routeTransferSource,cityId=$('routeTransferCity').value,enterpriseId=$('routeTransferEnterprise').value;
+  if(!r||!cityId||!enterpriseId||enterpriseId===r.enterprise_id){setMsg($('routeTransferMsg'),'Оберіть місто та підприємство призначення');return}
+  const button=$('routeTransferSubmit');button.disabled=true;
+  try{
+    const {data,error}=await db.from('routes').update({city_id:cityId,enterprise_id:enterpriseId}).eq('id',r.id).select('id').maybeSingle();
+    if(error||!data){setMsg($('routeTransferMsg'),error?error.message:'Не вдалося передати маршрут');return}
+    routeTransferRequest++;routeTransferSource=null;closeModal();
+    if(curEnt)await loadRoutes();
+    else await loadCityRoutes();
+  }catch(error){setMsg($('routeTransferMsg'),error.message||'Не вдалося передати маршрут')}
+  finally{button.disabled=false}
+});
 
 $('routeForm').addEventListener('submit', async ev => {
   ev.preventDefault();
