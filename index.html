@@ -3101,9 +3101,11 @@ body.maintenance-active{overflow:hidden}
     <div class="contest-dates">
       <label>Початок прийому<input id="contestEntryStart" type="datetime-local" required></label>
       <label>Кінець прийому<input id="contestEntryEnd" type="datetime-local" required></label>
-      <label>Початок голосування<input id="contestVoteStart" type="datetime-local" required></label>
-      <label>Кінець голосування<input id="contestVoteEnd" type="datetime-local" required></label>
+      <label>Початок відбору<input id="contestVoteStart" type="datetime-local" required></label>
+      <label id="contestFinalDaysWrap">Тривалість фіналу в днях<input id="contestFinalDays" type="number" min="1" max="365" value="7" required></label>
+      <label id="contestLegacyEndWrap" class="hidden">Кінець голосування<input id="contestLegacyEnd" type="datetime-local" disabled></label>
     </div>
+    <p>Для виходу у фінал потрібно 12 голосів. Фінал почнеться, коли відбір пройдуть 10 фото.</p>
     <label>Максимум робіт від учасника<input id="contestMax" type="number" min="1" max="100" value="3" required></label>
     <div class="contest-toolbar"><button class="btn dark" type="submit">Зберегти</button><button class="btn light" id="contestFormCancel" type="button">Скасувати</button></div>
     <p id="contestFormMsg" class="msg"></p>
@@ -9355,8 +9357,17 @@ function contestPhase(c){
   if(now<new Date(c.entry_start))return 'Скоро';
   if(now<new Date(c.entry_end))return 'Прийом робіт';
   if(now<new Date(c.voting_start))return 'Очікування голосування';
+  if(c.contest_format==='qualification'){
+    if(!c.final_started_at)return 'Відбір';
+    return now<contestFinalEnd(c)?'Голосування':'Завершено';
+  }
   if(now<new Date(c.voting_end))return 'Голосування';
   return 'Завершено';
+}
+function contestFinalEnd(c){
+  return c.contest_format==='qualification'&&c.final_started_at
+    ?new Date(c.final_started_at).getTime()+new Date(c.voting_end).getTime()-new Date(c.voting_start).getTime()
+    :new Date(c.voting_end).getTime();
 }
 function contestNode(tag,cls,value){
   const node=document.createElement(tag);if(cls)node.className=cls;
@@ -9370,7 +9381,7 @@ async function contestRows(table,configure){
   const rows=[];
   for(let offset=0;;offset+=1000){
     let base=db.from(table).select('*');
-    base=table==='photo_contest_votes'?base.order('entry_id').order('user_id'):base.order('id');
+    base=table==='photo_contest_votes'?base.order('entry_id').order('user_id').order('voting_round'):base.order('id');
     const query=configure(base);
     const {data,error}=await query.range(offset,offset+999);
     if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)return rows;
@@ -9441,12 +9452,15 @@ async function loadContestDetail(id){
     const {data:c,error}=await db.from('photo_contests').select('*').eq('id',id).single();
     if(error)throw error;
     const entries=await contestRows('photo_contest_entries',q=>q.eq('contest_id',id));
-    const phase=contestPhase(c),finished=Date.now()>=new Date(c.voting_end).getTime();
-    const visible=entries.filter(e=>e.status==='approved'||e.user_id===me.uid);
+    const phase=contestPhase(c),finished=phase==='Завершено',qualified=c.contest_format==='qualification';
+    const selecting=qualified&&phase==='Відбір';
+    const visible=entries.filter(e=>(!qualified||!c.final_started_at||e.is_finalist)&&(e.status==='approved'||e.user_id===me.uid));
+    const voteRound=qualified&&c.final_started_at?'final':'qualification';
+    const voteQuery=q=>q.eq('contest_id',id).eq('voting_round',voteRound);
     const [photos,votes]=await Promise.all([
       contestPhotos([c.cover_photo_id,...visible.map(e=>e.photo_id)]),
-      finished?contestRows('photo_contest_votes',q=>q.eq('contest_id',id)):
-        (me.uid?contestRows('photo_contest_votes',q=>q.eq('contest_id',id).eq('user_id',me.uid)):Promise.resolve([]))
+      selecting||finished?contestRows('photo_contest_votes',voteQuery):
+        (me.uid?contestRows('photo_contest_votes',q=>voteQuery(q).eq('user_id',me.uid)):Promise.resolve([]))
     ]);
     if(token!==contestDetailRequest)return;
     contestCurrent=c;contestEl('contestPageMsg').textContent='';
@@ -9455,7 +9469,8 @@ async function loadContestDetail(id){
     info.append(contestNode('span','contest-phase',phase),contestNode('h1','',c.title),
       contestNode('p','',contestScope(c)),contestNode('p','contest-description',c.description),
       contestNode('small','','Прийом: '+contestDate(c.entry_start)+' – '+contestDate(c.entry_end)),
-      contestNode('small','','Голосування: '+contestDate(c.voting_start)+' – '+contestDate(c.voting_end)),
+      contestNode('small','',qualified?'Відбір від '+contestDate(c.voting_start)+' · 12 голосів для виходу у фінал · 10 фіналістів':'Голосування: '+contestDate(c.voting_start)+' – '+contestDate(c.voting_end)),
+      contestNode('small','',qualified&&c.final_started_at?'Фінал до '+contestDate(contestFinalEnd(c)):''),
       contestNode('small','','Максимум робіт: '+c.max_entries));
     hero.appendChild(info);
     const actions=contestEl('contestActions');
@@ -9464,7 +9479,8 @@ async function loadContestDetail(id){
       contestPickerOffset=0;contestEl('contestPhotoChoices').replaceChildren();
       contestEl('contestPicker').classList.remove('hidden');loadContestChoices();
     },'btn dark'));
-    const counts=new Map();if(finished)votes.forEach(v=>counts.set(v.entry_id,(counts.get(v.entry_id)||0)+1));
+    if(qualified)actions.appendChild(contestNode('p','', 'Фіналістів: '+entries.filter(e=>e.is_finalist).length+' / 10'));
+    const counts=new Map();if(finished||selecting)votes.forEach(v=>counts.set(v.entry_id,(counts.get(v.entry_id)||0)+1));
     const approved=visible.filter(e=>e.status==='approved');
     const scores=[...new Set(approved.map(e=>counts.get(e.id)||0))].sort((a,b)=>b-a);
     const mine=new Set(votes.filter(v=>v.user_id===me.uid).map(v=>v.entry_id));
@@ -9476,16 +9492,18 @@ async function loadContestDetail(id){
       const body=contestNode('div','contest-card-body');
       if(e.status!=='approved')body.appendChild(contestNode('small','',e.status==='pending'?'На розгляді':'Відхилено'));
       if(e.review_note)body.appendChild(contestNode('small','',e.review_note));
+      if(qualified&&e.is_finalist)body.appendChild(contestNode('b','','Фіналіст'));
+      if(selecting&&e.status==='approved')body.appendChild(contestNode('small','',Math.min(counts.get(e.id)||0,12)+' / 12 голосів'));
       if(finished&&e.status==='approved'){
         const score=counts.get(e.id)||0,rank=scores.indexOf(score)+1;
         body.appendChild(contestNode('b','',contestScoreLabel(rank,score)));
       }
-      if(phase==='Голосування'&&e.status==='approved')body.appendChild(contestButton(mine.has(e.id)?'Скасувати голос':'Голосувати',async ev=>{
+      if((phase==='Голосування'||selecting&&!e.is_finalist)&&e.status==='approved')body.appendChild(contestButton(mine.has(e.id)?'Скасувати голос':'Голосувати',async ev=>{
         if(!me.uid){openModal('login');return}
         const b=ev.currentTarget;b.disabled=true;
         try{
-          const result=mine.has(e.id)?await db.from('photo_contest_votes').delete().eq('entry_id',e.id).eq('user_id',me.uid):
-            await db.from('photo_contest_votes').insert({contest_id:id,entry_id:e.id,user_id:me.uid});
+          const result=mine.has(e.id)?await db.from('photo_contest_votes').delete().eq('entry_id',e.id).eq('user_id',me.uid).eq('voting_round',voteRound):
+            await db.from('photo_contest_votes').insert({contest_id:id,entry_id:e.id,user_id:me.uid,voting_round:voteRound});
           if(result.error)throw result.error;await loadContestDetail(id);
         }catch(error){contestEl('contestPageMsg').textContent=error.message;b.disabled=false}
       }));
@@ -9533,9 +9551,10 @@ contestEl('galleryContestsAll').addEventListener('click',()=>{contestListOrigin=
 async function loadContestFeatured(){
   try{
     const now=new Date().toISOString();
-    const {data,error}=await db.from('photo_contests').select('*').lte('entry_start',now).gt('voting_end',now).order('entry_start',{ascending:false}).limit(6);
+    const {data,error}=await db.from('photo_contests').select('*').lte('entry_start',now).order('entry_start',{ascending:false}).limit(100);
     if(error||!data?.length)return;
-    await contestListInto(contestEl('galleryContestList'),data);contestEl('galleryContests').classList.remove('hidden');
+    const active=data.filter(c=>contestPhase(c)!=='Завершено').slice(0,6);if(!active.length)return;
+    await contestListInto(contestEl('galleryContestList'),active);contestEl('galleryContests').classList.remove('hidden');
   }catch(error){ /* The contest tables may not have been installed yet. */ }
 }
 async function loadCityContests(id){
@@ -9602,7 +9621,12 @@ async function showContestForm(c=null){
   const city=contestEl('contestCity');
   city.replaceChildren(new Option('Оберіть місто',''),...cities.filter(x=>x.is_published).sort((a,b)=>a.name.localeCompare(b.name,'uk')).map(x=>new Option([x.name,x.region,x.country].filter(Boolean).join(' · '),x.id)));
   city.value=c?.city_id||'';syncContestScope();
-  [['contestEntryStart','entry_start'],['contestEntryEnd','entry_end'],['contestVoteStart','voting_start'],['contestVoteEnd','voting_end']].forEach(([id,key])=>contestEl(id).value=contestLocalDate(c?.[key]));
+  [['contestEntryStart','entry_start'],['contestEntryEnd','entry_end'],['contestVoteStart','voting_start']].forEach(([id,key])=>contestEl(id).value=contestLocalDate(c?.[key]));
+  contestEl('contestFinalDays').value=c?Math.max(1,Math.min(365,Math.round((new Date(c.voting_end)-new Date(c.voting_start))/86400000))):7;
+  const legacy=c?.contest_format==='legacy';
+  contestEl('contestFinalDaysWrap').classList.toggle('hidden',legacy);contestEl('contestFinalDays').disabled=legacy;
+  contestEl('contestLegacyEndWrap').classList.toggle('hidden',!legacy);contestEl('contestLegacyEnd').disabled=!legacy;
+  contestEl('contestLegacyEnd').value=contestLocalDate(c?.voting_end);
   contestEl('contestMax').value=c?.max_entries||3;
   const cover=contestEl('contestCover');cover.replaceChildren(new Option('Завантаження…',''));
   try{
@@ -9626,8 +9650,11 @@ contestEl('contestCreate').addEventListener('click',()=>showContestForm());
 contestEl('contestFormCancel').addEventListener('click',()=>{contestEditing=null;contestEl('contestForm').classList.add('hidden')});
 contestEl('contestForm').addEventListener('submit',async ev=>{
   ev.preventDefault();if(!isStaff()||!me.uid)return;
-  const dates=['contestEntryStart','contestEntryEnd','contestVoteStart','contestVoteEnd'].map(id=>new Date(contestEl(id).value));
-  if(dates.some(d=>Number.isNaN(d.getTime()))||!(dates[0]<dates[1]&&dates[1]<=dates[2]&&dates[2]<dates[3])){
+  const dates=['contestEntryStart','contestEntryEnd','contestVoteStart'].map(id=>new Date(contestEl(id).value));
+  const finalDays=Number(contestEl('contestFinalDays').value);
+  const legacy=contestEditing?.contest_format==='legacy';
+  dates.push(legacy?new Date(contestEl('contestLegacyEnd').value):new Date(dates[2].getTime()+finalDays*86400000));
+  if(!legacy&&(!Number.isInteger(finalDays)||finalDays<1||finalDays>365)||dates.some(d=>Number.isNaN(d.getTime()))||!(dates[0]<dates[1]&&dates[1]<=dates[2]&&dates[2]<dates[3])){
     contestMessage('contestFormMsg','Перевірте строки прийому та голосування');return;
   }
   const title=contestEl('contestTitleInput').value.trim(),cityId=contestEl('contestScope').value==='city'?contestEl('contestCity').value:null;
@@ -9661,8 +9688,8 @@ async function loadProfileContests(uid){
     const nodes=[];
     for(const c of data||[]){
       let label=c.title;
-      if(Date.now()>=new Date(c.voting_end).getTime()){
-        const [all,votes]=await Promise.all([contestRows('photo_contest_entries',q=>q.eq('contest_id',c.id).eq('status','approved')),contestRows('photo_contest_votes',q=>q.eq('contest_id',c.id))]);
+      if(contestPhase(c)==='Завершено'){
+        const [all,votes]=await Promise.all([contestRows('photo_contest_entries',q=>{q=q.eq('contest_id',c.id).eq('status','approved');return c.contest_format==='qualification'?q.eq('is_finalist',true):q}),contestRows('photo_contest_votes',q=>q.eq('contest_id',c.id).eq('voting_round',c.contest_format==='qualification'?'final':'qualification'))]);
         const counts=new Map();votes.forEach(v=>counts.set(v.entry_id,(counts.get(v.entry_id)||0)+1));
         const scores=[...new Set(all.map(e=>counts.get(e.id)||0))].sort((a,b)=>b-a);
         const rank=Math.min(...all.filter(e=>e.user_id===uid).map(e=>scores.indexOf(counts.get(e.id)||0)+1));
