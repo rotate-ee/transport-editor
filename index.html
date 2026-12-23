@@ -3001,6 +3001,25 @@ body.maintenance-active{overflow:hidden}
 .contest-admin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
 .contest-admin-row .contest-cover{width:100px;border-radius:4px}
 .contest-featured{padding:16px 24px;border-bottom:1px solid var(--border)}
+.notice-editor{max-width:760px;display:grid;gap:12px;padding:16px 0}
+.notice-editor label{display:grid;gap:6px;font-weight:600}
+.notice-editor input,.notice-editor select,.notice-editor textarea,.notice-tools select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--text);font:inherit}
+.notice-editor textarea{resize:vertical;min-height:130px}
+.notice-editor h3,.notice-editor h4{margin:0}
+.notice-editor .btn{justify-self:start}
+.notice-preview{border:1px dashed var(--border);border-radius:9px;padding:12px}
+.notice-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.notice-tools select{width:auto;flex:1 1 130px}
+#notifList .notice-row{display:grid;gap:7px;padding:12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}
+.notice-row.urgent{border-inline-start:4px solid #e5a125}
+.notice-row .notice-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notice-row .notice-heading b{flex:1}
+.notice-row .notice-body{white-space:pre-wrap;margin:0;line-height:1.5}
+.notice-tag{font-size:11px;font-weight:700;border-radius:5px;padding:3px 7px;background:rgba(229,161,37,.18);color:var(--text)}
+.notice-row .notice-actions{display:flex;gap:6px;flex-wrap:wrap}
+.site-notice-banner{margin:12px auto;padding:12px 16px;max-width:1200px;border:1px solid #d59b28;border-radius:9px;background:color-mix(in srgb,#e5a125 12%,var(--surface));color:var(--text)}
+.site-notice-banner summary{cursor:pointer;font-weight:700}
+.site-notice-banner p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:600px){.contest-page,.contest-featured{padding:12px}.contest-grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr))}}
 
 </style>
@@ -3049,6 +3068,10 @@ body.maintenance-active{overflow:hidden}
     </div>
   </div>
 </nav>
+<section id="siteNoticeBanner" class="site-notice-banner hidden" aria-label="Важливе оголошення">
+  <details><summary id="siteNoticeTitle"></summary><p id="siteNoticeBody"></p></details>
+  <div class="notice-tools"><button class="btn light" id="siteNoticeRead" type="button">Позначити прочитаним</button><button class="btn light" id="siteNoticeInbox" type="button">Усі сповіщення</button></div>
+</section>
 <main class="layout">
   <section class="content">
     <div id="requestsView" class="panel hidden">
@@ -3057,7 +3080,7 @@ body.maintenance-active{overflow:hidden}
     <button class="staff-tab active" data-staff="pending" type="button">Заявки на публікацію</button>
     <button class="staff-tab" data-staff="published" type="button">Опубліковані міста</button>
     <button class="staff-tab" data-staff="drafts" type="button">Неопубліковані</button>
-    <button class="staff-tab" data-staff="broadcast" type="button">Повідомлення всім</button>
+    <button class="staff-tab" data-staff="broadcast" type="button">Оголошення</button>
     <button class="staff-tab" data-staff="log" type="button">Журнал</button>
     <button class="staff-tab" data-staff="accounts" type="button">Акаунти</button>
     <button class="staff-tab" data-staff="photos" type="button">Заявки на фото</button>
@@ -3077,9 +3100,16 @@ body.maintenance-active{overflow:hidden}
     <p id="reqDraftsEmpty" class="cv-empty">Міст немає</p>
   </div>
   <div class="staff-pane hidden" id="staffBroadcast">
-    <textarea id="broadcastText" rows="4" maxlength="500" placeholder="Текст повідомлення для всіх користувачів"></textarea>
-    <p id="broadcastMsg" class="msg"></p>
-    <button class="btn dark" id="broadcastSend" type="button">Надіслати всім</button>
+    <div class="notice-editor">
+      <h3>Нове оголошення</h3>
+      <label>Заголовок<input id="broadcastTitle" maxlength="120" placeholder="Наприклад, технічні роботи"></label>
+      <label>Важливість<select id="broadcastPriority"><option value="normal">Звичайне</option><option value="important">Важливе</option></select></label>
+      <label>Текст повідомлення<textarea id="broadcastText" rows="7" maxlength="5000" placeholder="Напишіть деталі для користувачів"></textarea></label>
+      <small id="broadcastCount">0 / 5000</small>
+      <h4>Попередній перегляд</h4><div id="broadcastPreview" class="notice-preview"></div>
+      <p id="broadcastMsg" class="msg" role="status"></p>
+      <button class="btn dark" id="broadcastSend" type="button">Надіслати всім</button>
+    </div>
   </div>
   <div class="staff-pane hidden" id="staffLog">
     <div id="logList" class="notif-list"></div>
@@ -3836,8 +3866,10 @@ body.maintenance-active{overflow:hidden}
 
 <div id="notifView" class="view">
   <h2>Сповіщення</h2>
+  <div class="notice-tools"><select id="notifFilter" aria-label="Фільтр сповіщень"><option value="all">Усі</option><option value="unread">Непрочитані</option><option value="important">Важливі</option></select><button class="btn light" id="notifReadAll" type="button">Позначити всі прочитаними</button></div>
   <div id="notifList" class="notif-list"></div>
-  <button class="btn light" id="notifClear" type="button">Очистити</button>
+  <button class="btn light" id="notifClear" type="button">Видалити прочитані</button>
+  <p id="notifMsg" class="msg" role="status"></p>
 </div>
 
 <div id="confirmedView" class="view">
@@ -6959,31 +6991,49 @@ async function loadLog() {
   $('logList').replaceChildren(...rows);
 }
 
+const NOTICE_PREFIX='[SITE_NOTICE]';
+function parseSiteNotice(message){
+  if(typeof message!=='string'||!message.startsWith(NOTICE_PREFIX))return null;
+  try{const n=JSON.parse(decodeURIComponent(message.slice(NOTICE_PREFIX.length)));return typeof n.title==='string'&&typeof n.body==='string'?n:null}catch(e){return null}
+}
+function noticeElement(title,body,important){
+  const card=document.createElement('div');card.className='notice-row'+(important?' urgent':'');
+  const heading=document.createElement('div');heading.className='notice-heading';
+  const icon=document.createElement('i');icon.className='ti '+(important?'ti-alert-triangle':'ti-speakerphone')+' ui-icon';icon.setAttribute('aria-hidden','true');
+  const name=document.createElement('b');name.textContent=title;heading.append(icon,name);
+  if(important){const tag=document.createElement('span');tag.className='notice-tag';tag.textContent='Важливе';heading.appendChild(tag)}
+  const content=document.createElement('p');content.className='notice-body';content.textContent=body;
+  card.append(heading,content);return card;
+}
+function previewBroadcast(){
+  const body=$('broadcastText').value;
+  $('broadcastCount').textContent=body.length+' / 5000';
+  $('broadcastPreview').replaceChildren(noticeElement($('broadcastTitle').value.trim()||'Заголовок',body.trim()||'Текст повідомлення',$('broadcastPriority').value==='important'));
+}
+['broadcastTitle','broadcastText','broadcastPriority'].forEach(id=>$(id).addEventListener('input',previewBroadcast));
+previewBroadcast();
 $('broadcastSend').addEventListener('click', async () => {
-  const text = $('broadcastText').value.trim();
-  if (!text) {
-    setMsg($('broadcastMsg'), 'Введи текст');
-    return;
-  }
-  $('broadcastSend').disabled = true;
-  setMsg($('broadcastMsg'), '');
-  const { data, error } = await db.from('profiles').select('id');
-  if (error) {
-    $('broadcastSend').disabled = false;
-    setMsg($('broadcastMsg'), error.message);
-    return;
-  }
-  const rows = (data || []).map(p => ({ user_id: p.id, message: 'Оголошення: ' + text }));
-  const res = await db.from('notifications').insert(rows);
-  $('broadcastSend').disabled = false;
-  if (res.error) {
-    setMsg($('broadcastMsg'), res.error.message);
-    return;
-  }
-  $('broadcastText').value = '';
-  await logAction('broadcast', null, text);
-  setMsg($('broadcastMsg'), 'Надіслано користувачам: ' + rows.length, true);
-  await loadNotifs();
+  const title=$('broadcastTitle').value.trim(),body=$('broadcastText').value.trim(),priority=$('broadcastPriority').value;
+  if(!title||!body){setMsg($('broadcastMsg'),'Вкажіть заголовок і текст');return}
+  if(!confirm('Надіслати оголошення всім користувачам?'))return;
+  $('broadcastSend').disabled=true;setMsg($('broadcastMsg'),'');
+  let sent=0;
+  try{
+    const recipients=[];
+    for(let offset=0;;offset+=1000){
+      const {data,error}=await db.from('profiles').select('id').order('id').range(offset,offset+999);
+      if(error)throw error;recipients.push(...(data||[]));if(!data||data.length<1000)break;
+    }
+    const message=NOTICE_PREFIX+encodeURIComponent(JSON.stringify({title,body,priority}));
+    for(let i=0;i<recipients.length;i+=200){
+      const rows=recipients.slice(i,i+200).map(p=>({user_id:p.id,message}));
+      const {error}=await db.from('notifications').insert(rows);if(error)throw error;sent+=rows.length;
+    }
+    $('broadcastTitle').value='';$('broadcastText').value='';$('broadcastPriority').value='normal';previewBroadcast();
+    await logAction('broadcast',null,title+'\n'+body);
+    setMsg($('broadcastMsg'),'Надіслано користувачам: '+sent,true);await loadNotifs();
+  }catch(error){setMsg($('broadcastMsg'),'Надіслано: '+sent+'. '+error.message+(sent?' Повторне надсилання створить дублікати.':''))}
+  finally{$('broadcastSend').disabled=false}
 });
 
 $('openRequests').addEventListener('click', () => {
@@ -7072,17 +7122,30 @@ function drawNotifs() {
   const n = notifs.filter(x => !x.is_read).length;
   $('bellCount').textContent = n;
   $('bellCount').classList.toggle('hidden', !n);
-  const rows = notifs.map(x => {
-    const d = document.createElement('div');
-    d.className = 'notif-item' + (x.is_read ? '' : ' new');
-    const t = document.createElement('p');
-    const photoLink=x.message.match(/\[\[OPEN_PHOTO_URL:([^\]]+)\]\]/);
-    const correction=parseVehicleEditRequest(x.message);
-    t.textContent=correction?'Нова пропозиція правки ТС від '+(correction.author_name||'користувача')+' — '+(correction.plate_no||correction.fleet_no||correction.model||'ТС'):x.message.replace(/\[\[OPEN_PHOTO_URL:[^\]]+\]\]/,'').replace(/\[\[PHOTO_REVIEW:[^\]]+\]\]/,'').trim();
-    const s = document.createElement('small');
-    s.textContent = new Date(x.created_at).toLocaleString('uk-UA');
-    d.append(t, s);
-    if(photoLink){const img=document.createElement('img');img.className='notif-photo-thumb';img.src=decodeURIComponent(photoLink[1]);img.alt='Видалене фото';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});d.appendChild(img)}
+  const important=notifs.find(x=>!x.is_read&&parseSiteNotice(x.message)?.priority==='important');
+  const banner=$('siteNoticeBanner');banner.classList.toggle('hidden',!important);
+  banner.dataset.noticeId=important?.id||'';
+  if(important){const notice=parseSiteNotice(important.message);$('siteNoticeTitle').textContent=notice.title;$('siteNoticeBody').textContent=notice.body}
+  const filter=$('notifFilter').value;
+  const rows = notifs.filter(x=>filter==='unread'?!x.is_read:filter==='important'?parseSiteNotice(x.message)?.priority==='important':true)
+    .sort((a,b)=>Number(parseSiteNotice(b.message)?.priority==='important')-Number(parseSiteNotice(a.message)?.priority==='important')).map(x => {
+    const notice=parseSiteNotice(x.message),message=String(x.message||'');
+    const photoLink=message.match(/\[\[OPEN_PHOTO_URL:([^\]]+)\]\]/);
+    const correction=parseVehicleEditRequest(message);
+    const body=correction?'Нова пропозиція правки ТС від '+(correction.author_name||'користувача')+' — '+(correction.plate_no||correction.fleet_no||correction.model||'ТС'):message.replace(/\[\[OPEN_PHOTO_URL:[^\]]+\]\]/,'').replace(/\[\[PHOTO_REVIEW:[^\]]+\]\]/,'').trim();
+    const d=noticeElement(notice?.title||(correction?'Правка ТС':'Сповіщення'),notice?.body??body,notice?.priority==='important');
+    d.classList.add('notif-item');if(!x.is_read)d.classList.add('new');
+    const s=document.createElement('small');s.textContent=new Date(x.created_at).toLocaleString(lang==='by'?'be-BY':lang);d.appendChild(s);
+    if(!x.is_read){const actions=document.createElement('div');actions.className='notice-actions';
+      const b=document.createElement('button');b.type='button';b.className='btn light';b.textContent='Позначити прочитаним';
+      b.addEventListener('click',()=>markNotifsRead([x.id]));actions.appendChild(b);d.appendChild(actions)}
+    else if(notice?.priority==='important'){
+      const b=document.createElement('button');b.type='button';b.className='btn light';b.textContent='Видалити';
+      b.addEventListener('click',async()=>{if(!me.uid||!confirm('Видалити це сповіщення?'))return;
+        const {error}=await db.from('notifications').delete().eq('user_id',me.uid).eq('id',x.id);
+        if(error)setMsg($('notifMsg'),error.message);else await loadNotifs();});d.appendChild(b);
+    }
+    if(photoLink){try{const img=document.createElement('img');img.className='notif-photo-thumb';img.src=decodeURIComponent(photoLink[1]);img.alt='Видалене фото';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});d.appendChild(img)}catch(e){}}
     return d;
   });
   if (!rows.length) {
@@ -7099,8 +7162,14 @@ async function loadNotifs() {
     drawNotifs();
     return;
   }
-  const { data } = await db.from('notifications').select('*').eq('user_id', me.uid).order('created_at', { ascending: false });
-  notifs = (data || []).filter(row=>!String(row.message||'').startsWith(COUNTRY_FLAG_REQUEST_PREFIX));
+  const uid=me.uid,all=[];
+  for(let offset=0;;offset+=1000){
+    const {data,error}=await db.from('notifications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+999);
+    if(error){setMsg($('notifMsg'),error.message);return}
+    all.push(...(data||[]));if(!data||data.length<1000)break;
+  }
+  if(me.uid!==uid)return;
+  notifs = all.filter(row=>!String(row.message||'').startsWith(COUNTRY_FLAG_REQUEST_PREFIX));
   drawNotifs();
   refreshStaffPendingDot();
 }
@@ -7108,17 +7177,32 @@ async function loadNotifs() {
 $('bell').addEventListener('click', async () => {
   drawNotifs();
   openModal('notif');
-  const ids = notifs.filter(x => !x.is_read).map(x => x.id);
-  if (!ids.length) return;
-  await db.from('notifications').update({ is_read: true }).in('id', ids);
-  notifs.forEach(x => { x.is_read = true; });
-  $('bellCount').classList.add('hidden');
 });
+
+async function markNotifsRead(ids){
+  if(!me.uid||!ids.length)return;
+  setMsg($('notifMsg'),'');
+  for(let i=0;i<ids.length;i+=200){
+    const batch=ids.slice(i,i+200);
+    const {error}=await db.from('notifications').update({is_read:true}).eq('user_id',me.uid).in('id',batch);
+    if(error){setMsg($('notifMsg'),error.message);await loadNotifs();return}
+    const done=new Set(batch);notifs.forEach(x=>{if(done.has(x.id))x.is_read=true});
+  }
+  drawNotifs();
+}
+$('notifFilter').addEventListener('change',drawNotifs);
+$('notifReadAll').addEventListener('click',()=>markNotifsRead(notifs.filter(x=>!x.is_read).map(x=>x.id)));
+$('siteNoticeRead').addEventListener('click',()=>{const id=$('siteNoticeBanner').dataset.noticeId;if(id)markNotifsRead([id])});
+$('siteNoticeInbox').addEventListener('click',()=>{$('notifFilter').value='important';drawNotifs();openModal('notif')});
 
 $('notifClear').addEventListener('click', async () => {
   if (!me.uid) return;
-  const {error}=await db.from('notifications').delete().eq('user_id',me.uid).not('message','like',VEHICLE_EDIT_REQUEST_PREFIX+'%').not('message','like',COUNTRY_FLAG_REQUEST_PREFIX+'%');
-  if(error){alert(error.message);return}
+  const ids=notifs.filter(x=>x.is_read&&parseSiteNotice(x.message)?.priority!=='important'&&!String(x.message||'').startsWith(VEHICLE_EDIT_REQUEST_PREFIX)).map(x=>x.id);
+  if(!ids.length||!confirm('Видалити прочитані сповіщення?'))return;
+  for(let i=0;i<ids.length;i+=200){
+    const {error}=await db.from('notifications').delete().eq('user_id',me.uid).eq('is_read',true).in('id',ids.slice(i,i+200));
+    if(error){setMsg($('notifMsg'),error.message);break}
+  }
   await loadNotifs();
 });
 
