@@ -3013,16 +3013,16 @@ body.maintenance-active{overflow:hidden}
   <button class="burger" id="toggleSide" type="button" aria-label="Меню"><span></span><span></span><span></span></button>
   <span class="brand">TransportPhotos Editor</span>
   <button class="btn" id="openRules" type="button"><i class="ti ti-file-text ui-icon" aria-hidden="true"></i>Правила</button>
-  <div class="global-vehicle-search" id="globalVehicleSearchWrap"><button class="btn" id="globalVehicleSearchToggle" type="button" aria-label="Пошук ТС"><i class="ti ti-search ui-icon" aria-hidden="true"></i></button><input id="globalVehicleSearch" class="hidden" type="search" placeholder="Пошук ТС по всьому сайту" autocomplete="off"><div id="globalVehicleSearchResults" class="vehicle-search-results hidden"></div></div>
+  <div class="global-vehicle-search" id="globalVehicleSearchWrap"><button class="btn" id="globalVehicleSearchToggle" type="button" aria-label="Пошук ТС" title="Пошук ТС"><i class="ti ti-search ui-icon" aria-hidden="true"></i></button><input id="globalVehicleSearch" class="hidden" type="search" placeholder="Пошук ТС по всьому сайту" autocomplete="off"><div id="globalVehicleSearchResults" class="vehicle-search-results hidden"></div></div>
   <div class="spacer"></div>
   <input id="importFile" type="file" accept=".sttst,.json" hidden>
   <div id="guest" class="group">
-    <button class="btn" id="openSettingsG" type="button" aria-label="Налаштування"><i class="ti ti-settings ui-icon" aria-hidden="true"></i></button>
+    <button class="btn" id="openSettingsG" type="button" aria-label="Налаштування" title="Налаштування"><i class="ti ti-settings ui-icon" aria-hidden="true"></i></button>
     <button class="btn" id="openLogin" type="button">Увійти</button>
     <button class="btn" id="openRegister" type="button">Реєстрація</button>
   </div>
   <div id="user" class="group hidden">
-    <button class="btn" id="bell" type="button" aria-label="Сповіщення"><i class="ti ti-bell ui-icon" aria-hidden="true"></i><span id="bellCount" class="bell-count hidden"></span></button>
+    <button class="btn" id="bell" type="button" aria-label="Сповіщення" title="Сповіщення"><i class="ti ti-bell ui-icon" aria-hidden="true"></i><span id="bellCount" class="bell-count hidden"></span></button>
     <div class="user-wrap">
       <div class="profile" id="profileBtn">
         <span id="staffPendingDot" class="staff-pending-dot hidden" aria-label="Є заявки на розгляд"></span>
@@ -3283,7 +3283,7 @@ body.maintenance-active{overflow:hidden}
 
 <div id="myView" class="panel hidden">
   <div class="cv-tabpane">
-    <div class="ent-bar"><h2 class="cv-about-title">Мої фото</h2><button class="btn dark" id="myUpload" type="button">+ Опублікувати фото</button></div>
+    <div class="ent-bar"><h2 class="cv-about-title">Мої фото</h2><button class="btn dark" id="myUpload" type="button">Опублікувати фото</button></div>
     <div id="myGrid" class="ph-grid"></div>
     <p id="myEmpty" class="cv-empty">У вас ще немає фото</p>
   </div>
@@ -3304,7 +3304,7 @@ body.maintenance-active{overflow:hidden}
         <div class="up-prev hidden" id="phPrevBox">
           <canvas id="phCanvas" class="ph-prev" width="960" height="540"></canvas>
           <div class="up-file">
-            <button class="up-x" id="phRemove" type="button" aria-label="Прибрати фото"><i class="ti ti-x ui-icon" aria-hidden="true"></i></button>
+            <button class="up-x" id="phRemove" type="button" aria-label="Прибрати фото" title="Прибрати фото"><i class="ti ti-x ui-icon" aria-hidden="true"></i></button>
             <span id="phFileInfo"></span>
           </div>
         </div>
@@ -3395,8 +3395,8 @@ body.maintenance-active{overflow:hidden}
     <div class="pp-stage">
       <button class="pp-control pp-back" id="ppBack" type="button" aria-label="Назад" title="Назад"><i class="ti ti-arrow-left ui-icon" aria-hidden="true"></i></button>
       <div class="pp-img"><img id="ppImg" alt=""></div>
-      <button class="pp-control pp-fullscreen" id="ppFullscreen" type="button" aria-label="На весь экран" title="На весь экран"><i class="ti ti-arrows-maximize ui-icon" aria-hidden="true"></i></button>
-      <button class="pp-control pp-next hidden" id="ppNext" type="button" aria-label="Следующее фото" title="Следующее фото"><i class="ti ti-arrow-right ui-icon" aria-hidden="true"></i></button>
+      <button class="pp-control pp-fullscreen" id="ppFullscreen" type="button" aria-label="На весь екран" title="На весь екран"><i class="ti ti-arrows-maximize ui-icon" aria-hidden="true"></i></button>
+      <button class="pp-control pp-next hidden" id="ppNext" type="button" aria-label="Наступне фото" title="Наступне фото"><i class="ti ti-arrow-right ui-icon" aria-hidden="true"></i></button>
     </div>
     <div class="pp-photo-note hidden" id="ppPhotoNote"></div>
     <div class="pp-meta" id="ppMeta"></div>
@@ -3536,7 +3536,7 @@ body.maintenance-active{overflow:hidden}
 
 <div id="overlay" class="overlay">
   <div class="modal" id="modal">
-    <button class="close" id="closeModal" type="button" aria-label="Закрити"><i class="ti ti-x ui-icon" aria-hidden="true"></i></button>
+    <button class="close" id="closeModal" type="button" aria-label="Закрити" title="Закрити"><i class="ti ti-x ui-icon" aria-hidden="true"></i></button>
 
     <form id="loginForm" class="view">
       <h2>Вхід</h2>
@@ -3593,7 +3593,7 @@ body.maintenance-active{overflow:hidden}
       <div class="city-ent" id="cityEnt">
         <div class="ent-bar">
           <h3 class="ent-title">Підприємства міста</h3>
-          <button class="btn dark" id="addEnt" type="button">+ Додати підприємство</button>
+          <button class="btn dark" id="addEnt" type="button">Додати підприємство</button>
         </div>
         <div class="ent-head hidden" id="entHeadEdit">
           <span>Назва</span>
@@ -3612,7 +3612,7 @@ body.maintenance-active{overflow:hidden}
         </div>
         <div class="eds-add">
           <input id="edName" type="text" maxlength="20" placeholder="Нік користувача" autocomplete="off">
-          <button class="btn dark" id="edAdd" type="button">+ Додати</button>
+          <button class="btn dark" id="edAdd" type="button">Додати</button>
         </div>
         <p id="edMsg" class="msg"></p>
         <div id="edList"></div>
@@ -3936,21 +3936,21 @@ function makeUiIcon(name, small=false) {
   return icon;
 }
 const UI_ICON_RULES = [
-  [/^Фотогалерея$/i, 'layout-grid'], [/^Мої фото$/i, 'library-photo'], [/^Схеми$/i, 'route'], [/^Створити місто$/i, 'map-pin-plus'],
+  [/^Фотогалерея$/i, 'layout-grid'], [/^Мої фото$/i, 'library-photo'], [/^Схеми$/i, 'map-2'], [/^Створити місто$/i, 'map-pin-plus'],
   [/^Фотографії$/i, 'photo'], [/^Підприємства$/i, 'building'], [/^Маршрути$/i, 'route'], [/^Опис$/i, 'info-circle'],
   [/^Передати в інше підприємство$/i, 'arrows-exchange'], [/^Редагувати(?: ТЗ)?$/i, 'pencil'], [/^Запропонувати правку$/i, 'pencil-plus'],
   [/^Історія транспортного засобу$/i, 'history'], [/^Характеристики$/i, 'list-details'], [/^Дублювати(?: ТС)?$/i, 'copy'],
-  [/^(?:\+\s*)?(?:Додати ТС|Додати маршрут|Додати)$/i, 'plus'], [/^Зберегти(?:\s.*)?$/i, 'device-floppy'],
-  [/^(?:Скасувати|Закрити)$/i, 'x'], [/^Завантажити фотографію$/i, 'upload'], [/^(?:Вибрати|Обрати) файл$/i, 'photo-plus'],
+  [/^(?:\+\s*)?(?:Додати ТС|Додати маршрут|Додати)$/i, 'plus'], 
+  [/^Завантажити фотографію$/i, 'upload'], [/^(?:Вибрати|Обрати) файл$/i, 'photo-plus'],
   [/^Очистити форму$/i, 'eraser'], [/^(?:←\s*)?(?:Назад|Back|До міста)$/i, 'arrow-left'], [/^Місце зйомки$/i, 'map-pin'],
   [/^Дата зйомки$/i, 'calendar'], [/^Теги$/i, 'tag'], [/^Коментарі$/i, 'message-circle'], [/^Показати легенду кольорів$/i, 'palette'],
-  [/^Імпорт бази$/i, 'file-import'], [/^Увійти$/i, 'login'], [/^Реєстрація$/i, 'user-plus'], [/^Мова$/i, 'language'], [/^Акаунт заблоковано$/i, 'lock'], [/^Додати маршрут$/i, 'plus'], [/^Видалити(?:\s.*)?$/i, 'trash'],
+  [/^Імпорт бази$/i, 'file-import'], [/^Увійти$/i, 'login'], [/^Реєстрація$/i, 'user-plus'], [/^Мова$/i, 'language'], [/^Акаунт заблоковано$/i, 'lock'], [/^Видалити(?:\s.*)?$/i, 'trash'],
   [/^Заявки на (?:публікацію|фото)$/i, 'inbox'], [/^Журнал$/i, 'clipboard-list'], [/^Акаунти$/i, 'users'],
   [/^Повідомлення всім$/i, 'speakerphone'], [/^Правки ТС$/i, 'pencil-plus'],
-  [/^(?:Активні )?Фотоконкурси$/i, 'trophy'], [/^Усі конкурси$/i, 'list'], [/^(?:Створити|Редагувати) конкурс$/i, 'trophy'],
+  [/^(?:Активні )?Фотоконкурси$/i, 'trophy'], [/^Усі конкурси$/i, 'list'], [/^Створити конкурс$/i, 'trophy'],
   [/^Заявки на участь$/i, 'inbox'], [/^Роботи учасників$/i, 'photo'], [/^Участь у фотоконкурсах$/i, 'trophy'],
   [/^Подати фотографію$/i, 'camera-plus'], [/^Оберіть своє фото$/i, 'photo'], [/^Показати ще$/i, 'chevron-down'],
-  [/^Голосувати$/i, 'thumb-up'], [/^Скасувати голос$/i, 'thumb-down'], [/^Результати$/i, 'trophy'],
+  [/^Голосувати$/i, 'thumb-up'], [/^Скасувати голос$/i, 'x'], [/^Результати$/i, 'trophy'],
   [/^Флот$/i, 'bus'], [/^Статистика$/i, 'chart-bar'], [/^Флот за видом транспорту та моделями$/i, 'chart-bar'],
   [/^Підприємства міста$/i, 'building'], [/^Схеми міста$/i, 'map-2'], [/^Про місто$/i, 'info-circle'],
   [/^Інформаційні джерела$/i, 'link'], [/^Завантажити схему$/i, 'upload'], [/^Оберіть схему$/i, 'map-2'],
@@ -3960,18 +3960,18 @@ const UI_ICON_RULES = [
   [/^Прибрати файл$/i, 'x'], [/^Додати прив’язку$/i, 'link'], [/^Передати в інше депо$/i, 'arrows-exchange'],
   [/^Передати маршрут$/i, 'arrows-exchange'], [/^Передати транспортний засіб$/i, 'arrows-exchange'],
   [/^Передати$/i, 'arrows-exchange'], [/^Подати правку$/i, 'pencil-plus'],
-  [/^Додати підприємство$/i, 'building-plus'], [/^\+\s*Додати підприємство$/i, 'building-plus'],
-  [/^Додати ТС$/i, 'bus'], [/^Додати маршрут$/i, 'route'], [/^Дублювати$/i, 'copy'],
+  [/^Додати підприємство$/i, 'building'], [/^\+\s*Додати підприємство$/i, 'building'],
+  [/^Дублювати$/i, 'copy'],
   [/^Редагувати конкурс$/i, 'pencil'], [/^Створити акаунт$/i, 'user-plus'], [/^Вхід$/i, 'login'],
   [/^Забули пароль\?$/i, 'key'], [/^Відновлення пароля$/i, 'key'], [/^(?:Новий|Змінити) пароль$/i, 'key'],
-  [/^Надіслати лист(?: ще раз)?$/i, 'mail'], [/^У мене вже є код з листа$/i, 'mail-opened'],
-  [/^Назад до входу$/i, 'arrow-left'], [/^Підтвердити кодом$/i, 'key'], [/^Підтвердити$/i, 'check'],
+  
+  [/^Назад до входу$/i, 'arrow-left'], [/^Підтвердити кодом$/i, 'key'], 
   [/^Підтвердь пошту$/i, 'mail-check'], [/^Пошту підтверджено$/i, 'mail-check'],
   [/^Створити місто$/i, 'map-pin-plus'], [/^Мої міста$/i, 'map-pin'], [/^Міста$/i, 'map-pin'],
   [/^Місто$/i, 'map-pin'], [/^Редактори$/i, 'users'], [/^Локальні редактори міста$/i, 'users'],
   [/^Опубліковані міста$/i, 'map-pin-check'], [/^Неопубліковані$/i, 'file-off'],
   [/^Надіслати всім$/i, 'send'], [/^Надіслати$/i, 'send'], [/^Сповіщення$/i, 'bell'],
-  [/^Налаштування$/i, 'settings'], [/^Очистити$/i, 'eraser'], [/^Готово$/i, 'check'],
+  [/^Налаштування$/i, 'settings'], [/^Очистити$/i, 'eraser'], 
   [/^Профіль$/i, 'user'], [/^Фото$/i, 'photo'], [/^Мій профіль$/i, 'user'],
   [/^Усі фотографії$/i, 'photo'], [/^Усі фотографії автора$/i, 'photo'],
   [/^Найкращі(?: фотографії(?: автора)?)?$/i, 'star'], [/^Географія(?: фотографій)?$/i, 'world'],
@@ -4005,18 +4005,18 @@ function decorateUiIcon(target) {
   target.prepend(makeUiIcon(iconName));
   if (target.matches('button')) {
     target.classList.add('has-ui-icon');
-    if (pattern.test(label) && (initialIconName === 'trash')) target.classList.add('danger-action');
+    if (initialIconName === 'trash') target.classList.add('danger-action');
   }
 }
 function decorateUiIcons(root=document) {
-  root.querySelectorAll('button, label, h1, h2, h3, .set-label, .veh-section-title, .pp-cm-head h3').forEach(decorateUiIcon);
+  root.querySelectorAll('button').forEach(decorateUiIcon);
 }
 decorateUiIcons();
 new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
   if (node instanceof HTMLElement) {
-    if (node.matches('button, h1, h2, h3, label, .veh-section-title, .pp-cm-head h3')) decorateUiIcon(node);
+    if (node.matches('button')) decorateUiIcon(node);
     decorateUiIcons(node);
-  } else if(node.nodeType===Node.TEXT_NODE&&node.parentElement?.matches('button, h1, h2, h3, label, .veh-section-title, .pp-cm-head h3')){
+  } else if(node.nodeType===Node.TEXT_NODE&&node.parentElement?.matches('button')){
     decorateUiIcon(node.parentElement);
   }
 }))).observe(document.body, { childList: true, subtree: true });
@@ -8949,7 +8949,7 @@ const schemeDrop=$('schemeDrop');['dragenter','dragover'].forEach(type=>schemeDr
 let ppCur = null;
 let ppPrev = null;
 let ppNavList = [];
-const PP_ICON = { tram: '🚋', trolleybus: '🚎', monorail: '🚝', funicular: '🚠', other: '🚉' };
+const PP_ICON = { tram: 'train', trolleybus: 'bus', monorail: 'train', funicular: 'train', other: 'train' };
 
 function ppDate(p) {
   const kind = p.date_kind || 'exact';
@@ -8966,12 +8966,12 @@ function ppDate(p) {
 }
 
 const PP_ACTION_ICONS={
-  share:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg>',
-  pencil:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>',
-  trash:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>',
-  quality:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5 0 8.3 4.5 9 7-.2.8-.7 1.8-1.5 2.8"/><path d="M6.2 6.2C3.9 7.6 2.4 9.8 2 12c.4 1.3 1.5 3.2 3.4 4.7A10.2 10.2 0 0 0 12 19c1.3 0 2.4-.2 3.5-.7"/></svg>',
-  inaccuracy:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4"/><path d="M12 16h.01"/><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><circle cx="18" cy="6" r="4"/></svg>',
-  complaint:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3Z"/><path d="M12 9v5"/><path d="M12 18h.01"/></svg>'
+  share:'<i class="ti ti-share ui-icon" aria-hidden="true"></i>',
+  pencil:'<i class="ti ti-pencil ui-icon" aria-hidden="true"></i>',
+  trash:'<i class="ti ti-trash ui-icon" aria-hidden="true"></i>',
+  quality:'<i class="ti ti-photo-off ui-icon" aria-hidden="true"></i>',
+  inaccuracy:'<i class="ti ti-info-circle ui-icon" aria-hidden="true"></i>',
+  complaint:'<i class="ti ti-alert-triangle ui-icon" aria-hidden="true"></i>'
 };
 function ppAct(icon, label, fn, cls) {
   const b = document.createElement('button');
@@ -9061,7 +9061,7 @@ function openPhoto(p, navigation = []) {
     en.className = 'pp-ent';
     if (p.transport === 'bus') en.append(makeUiIcon('bus',true));
     else if (p.transport === 'metro') en.append(makeUiIcon('train',true));
-    else en.append(document.createTextNode((PP_ICON[p.transport] || '🚉') + ' '));
+    else en.append(makeUiIcon(PP_ICON[p.transport] || 'train',true));
     en.append(document.createTextNode(' ' + p.enterprise_name));
     left.appendChild(en);
   }
