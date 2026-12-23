@@ -3424,7 +3424,7 @@ body.maintenance-active{overflow:hidden}
   <div class="vp-summary"><div class="veh-page-location" id="vpLocation"></div>
     <div class="veh-page-heading"><div class="veh-page-id"><span id="vpFleet" class="veh-page-fleet hidden"></span><span id="vpPlate" class="veh-page-plate hidden"></span></div><div class="veh-page-name"><h1 id="vpModel">Транспортний засіб</h1><span id="vpYear"></span></div></div>
   </div>
-  <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
+  <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus ui-icon" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
   <section id="vpHistoryTextSection" class="hidden"><h2 class="veh-section-title">Історія</h2><p id="vpHistoryText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></section>
   <h2 class="veh-section-title">Історія транспортного засобу</h2><div class="veh-history-scroll"><table class="veh-history-table"><thead><tr><th>Місто / регіон</th><th>Депо / підприємство</th><th>Державний номер</th><th>Від</th><th>До</th></tr></thead><tbody id="vpHistory"></tbody></table></div>
   <h2 class="veh-section-title">Характеристики</h2><div class="veh-facts" id="vpFacts"></div>
@@ -3994,7 +3994,7 @@ for(const pack of Object.values(window.LANG||{})){
   }
 }
 function decorateUiIcon(target) {
-  if (!(target instanceof HTMLElement) || target.classList.contains('no-ui-icon') || target.classList.contains('pp-act') || target.querySelector('.ui-icon')) return;
+  if (!(target instanceof HTMLElement) || target.classList.contains('no-ui-icon') || target.classList.contains('pp-act') || target.querySelector('.ui-icon, .ti')) return;
   if (target.matches('label') && target.querySelector('input,select,textarea,button')) return;
   const label = target.textContent.replace(/\s+/g, ' ').trim();
   const match = UI_ICON_RULES.find(([pattern]) => pattern.test(label)) ||
