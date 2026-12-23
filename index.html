@@ -2973,6 +2973,37 @@ body.maintenance-active{overflow:hidden}
 #vehiclePage .veh-fact small{font-size:12px}
 @media(max-width:600px){.vp-summary{align-items:flex-start;gap:12px}.vp-actions{margin:14px 0}#vehiclePage .veh-fact{flex-basis:45%}}
 </style>
+<style>
+.contest-page{padding:20px 24px 30px}
+.contest-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.contest-toolbar h2,.contest-toolbar h3{margin:0}
+.contest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px;margin:14px 0}
+.contest-card,.contest-entry{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);overflow:hidden;text-align:left;min-width:0}
+.contest-card{padding:0;cursor:pointer;font:inherit}
+.contest-card:hover{border-color:var(--accent)}
+.contest-cover{aspect-ratio:1.8;display:grid;place-items:center;background:rgba(128,128,128,.16);overflow:hidden;width:100%;color:var(--muted)}
+.contest-cover img{width:100%;height:100%;object-fit:cover}
+.contest-card-body{display:grid;gap:7px;padding:12px}
+.contest-card-body b{font-size:17px}
+.contest-card-body small,.contest-hero-info small{color:var(--muted)}
+.contest-phase{display:inline-block;justify-self:start;padding:3px 8px;border-radius:5px;background:rgba(128,128,128,.2);font-size:12px;font-weight:700}
+.contest-hero{display:flex;align-items:stretch;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:16px}
+.contest-hero>.contest-cover{width:min(380px,100%);border-radius:8px}
+.contest-hero-info{display:grid;align-content:start;gap:6px;flex:1 1 250px}
+.contest-hero-info h1,.contest-hero-info p{margin:0}
+.contest-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.contest-image-button{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.contest-form,.contest-dates{display:grid;gap:12px}
+.contest-form{padding:16px;border:1px solid var(--border);border-radius:8px;margin:14px 0}
+.contest-form label{display:grid;gap:5px}
+.contest-form input,.contest-form textarea,.contest-form select{padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--surface-2);color:var(--text);font:inherit;min-width:0}
+.contest-dates{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.contest-admin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
+.contest-admin-row .contest-cover{width:100px;border-radius:4px}
+.contest-featured{padding:16px 24px;border-bottom:1px solid var(--border)}
+@media(max-width:600px){.contest-page,.contest-featured{padding:12px}.contest-grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr))}}
+
+</style>
 </head>
 <body>
 <div id="maintenanceScreen" class="maintenance-screen hidden" role="status" aria-live="polite" aria-hidden="true">
@@ -3031,6 +3062,7 @@ body.maintenance-active{overflow:hidden}
     <button class="staff-tab" data-staff="accounts" type="button">Акаунти</button>
     <button class="staff-tab" data-staff="photos" type="button">Заявки на фото</button>
     <button class="staff-tab" data-staff="vehicleCorrections" type="button">Правки ТС</button>
+    <button class="staff-tab hidden" data-staff="contests" type="button">Фотоконкурси</button>
   </div>
   <div class="staff-pane" id="staffPending">
     <div id="reqPending"></div>
@@ -3058,12 +3090,42 @@ body.maintenance-active{overflow:hidden}
     <h3>Заявки на прапори країн</h3><div id="countryFlagReqList" class="notif-list"></div><p id="countryFlagReqEmpty" class="cv-empty">Заявок на прапори немає</p>
   </div>
   <div class="staff-pane hidden" id="staffVehicleCorrections"><div id="vehicleCorrectionList" class="notif-list"></div><p id="vehicleCorrectionEmpty" class="cv-empty">Правок, що очікують розгляду, немає</p></div>
+  <div class="staff-pane hidden" id="staffContests"><div class="contest-toolbar"><h3>Фотоконкурси</h3><button class="btn dark" id="contestCreate" type="button">Створити конкурс</button></div><div id="contestAdminList"></div><h3>Заявки на участь</h3><div id="contestReviewList"></div><p id="contestAdminMsg" class="msg"></p></div>
+  <form id="contestForm" class="contest-form hidden">
+    <h3 id="contestFormTitle">Створити конкурс</h3>
+    <label>Назва<input id="contestTitleInput" maxlength="160" required></label>
+    <label>Опис та умови<textarea id="contestDescription" rows="4"></textarea></label>
+    <label>Охоплення<select id="contestScope"><option value="global">Весь сайт</option><option value="city">Місто</option></select></label>
+    <label id="contestCityWrap" class="hidden">Місто<select id="contestCity"></select></label>
+    <label>Обкладинка<select id="contestCover"></select></label>
+    <div class="contest-dates">
+      <label>Початок прийому<input id="contestEntryStart" type="datetime-local" required></label>
+      <label>Кінець прийому<input id="contestEntryEnd" type="datetime-local" required></label>
+      <label>Початок голосування<input id="contestVoteStart" type="datetime-local" required></label>
+      <label>Кінець голосування<input id="contestVoteEnd" type="datetime-local" required></label>
+    </div>
+    <label>Максимум робіт від учасника<input id="contestMax" type="number" min="1" max="100" value="3" required></label>
+    <div class="contest-toolbar"><button class="btn dark" type="submit">Зберегти</button><button class="btn light" id="contestFormCancel" type="button">Скасувати</button></div>
+    <p id="contestFormMsg" class="msg"></p>
+  </form>
   <div class="staff-pane hidden" id="staffAccounts">
     <input class="cv-search acc-search" id="accSearch" type="text" placeholder="Пошук за ніком...">
     <p id="accMsg" class="msg"></p>
     <div id="accList" class="notif-list acc-list"></div>
   </div>
 </div>
+
+<div id="contestsView" class="panel hidden"><div class="contest-page">
+  <div class="contest-toolbar"><button class="btn light" id="contestBack" type="button">Назад</button><h2 id="contestPageTitle">Фотоконкурси</h2></div>
+  <p id="contestPageMsg" class="cv-empty" aria-live="polite"></p>
+  <div id="contestList" class="contest-grid"></div>
+  <div id="contestDetail" class="hidden">
+    <div id="contestHero" class="contest-hero"></div>
+    <div id="contestActions" class="contest-toolbar"></div>
+    <div id="contestPicker" class="hidden"><h3>Оберіть своє фото</h3><div id="contestPhotoChoices" class="contest-grid"></div><button class="btn light" id="contestMorePhotos" type="button">Показати ще</button></div>
+    <h3 id="contestEntriesTitle">Роботи учасників</h3><div id="contestEntries" class="contest-grid"></div>
+  </div>
+</div></div>
 
 <div id="cityView" class="panel hidden">
       <div class="cv-top">
@@ -3109,6 +3171,7 @@ body.maintenance-active{overflow:hidden}
         <button class="cv-tab" data-tab="enterprises" type="button">Підприємства</button>
         <button class="cv-tab" data-tab="routes" type="button">Маршрути</button>
         <button class="cv-tab" data-tab="statistics" type="button">Статистика</button>
+        <button class="cv-tab" data-tab="contests" type="button">Фотоконкурси</button>
         <button class="cv-tab" data-tab="schemes" type="button">Схеми</button>
         <button class="cv-tab" data-tab="about" type="button">Опис</button>
       </div>
@@ -3123,6 +3186,7 @@ body.maintenance-active{overflow:hidden}
         <div id="phGrid" class="ph-grid"></div>
         <p id="phEmpty" class="cv-empty">Фотографій поки немає</p>
       </div>
+      <div class="cv-tabpane hidden" id="tab-contests"><div id="cityContestList" class="contest-grid"></div><p id="cityContestMsg" class="cv-empty"></p></div>
       <div class="cv-tabpane hidden" id="tab-fleet">
         <div class="city-fleet-filters">
           <select id="cfType" aria-label="Вид транспорту"></select>
@@ -3174,6 +3238,7 @@ body.maintenance-active{overflow:hidden}
   <div id="rulesList" class="rules-list"></div><p id="rulesEmpty" class="cv-empty hidden">Правила ще не додані.</p>
 </div>
 <div id="galleryView" class="panel hidden">
+  <section id="galleryContests" class="contest-featured hidden"><div class="contest-toolbar"><h3>Активні фотоконкурси</h3><button class="btn light" id="galleryContestsAll" type="button">Усі конкурси</button></div><div id="galleryContestList" class="contest-grid"></div></section>
   <div class="cv-tabpane">
     <div class="cv-filters">
       <div class="dd" id="ddGCity"><button class="dd-btn" type="button"><span class="dd-label"></span><i class="dd-arrow"></i></button><div class="dd-menu"></div></div>
@@ -3390,6 +3455,7 @@ body.maintenance-active{overflow:hidden}
     <section class="people-profile-section hidden" data-profile-panel="best"><h2>Найкращі фотографії</h2><div class="ph-grid" id="userProfileBestGrid"></div><p class="people-profile-empty hidden" id="userProfileBestEmpty"></p></section>
     <section class="people-profile-section hidden" data-profile-panel="comments"><h2>Коментарі автора</h2><div class="people-profile-comments" id="userProfileComments"></div><p class="people-profile-empty hidden" id="userProfileCommentsEmpty"></p></section>
     <section class="people-profile-section hidden" data-profile-panel="geography"><h2>Географія фотографій</h2><div class="people-profile-geography" id="userProfileGeography"></div><p class="people-profile-empty hidden" id="userProfileGeographyEmpty"></p></section>
+    <section class="people-profile-section"><h2>Участь у фотоконкурсах</h2><div id="profileContestList"></div></section>
   </div>
 </div>
 
@@ -3453,6 +3519,7 @@ body.maintenance-active{overflow:hidden}
       <button class="side-item" id="openGallery" type="button">Фотогалерея</button>
       <button class="side-item" id="openMy" type="button">Мої фото</button>
       <button class="side-item" id="openSchemes" type="button">Схеми</button>
+      <button class="side-item" id="openContests" type="button">Фотоконкурси</button>
       <button class="side-item" id="openCreateCity" type="button">Створити місто</button>
     </div>
     <div class="side-block">
@@ -3879,12 +3946,59 @@ const UI_ICON_RULES = [
   [/^Дата зйомки$/i, 'calendar'], [/^Теги$/i, 'tag'], [/^Коментарі$/i, 'message-circle'], [/^Показати легенду кольорів$/i, 'palette'],
   [/^Імпорт бази$/i, 'file-import'], [/^Увійти$/i, 'login'], [/^Реєстрація$/i, 'user-plus'], [/^Мова$/i, 'language'], [/^Акаунт заблоковано$/i, 'lock'], [/^Додати маршрут$/i, 'plus'], [/^Видалити(?:\s.*)?$/i, 'trash'],
   [/^Заявки на (?:публікацію|фото)$/i, 'inbox'], [/^Журнал$/i, 'clipboard-list'], [/^Акаунти$/i, 'users'],
-  [/^Повідомлення всім$/i, 'speakerphone'], [/^Правки ТС$/i, 'pencil-plus']
+  [/^Повідомлення всім$/i, 'speakerphone'], [/^Правки ТС$/i, 'pencil-plus'],
+  [/^(?:Активні )?Фотоконкурси$/i, 'trophy'], [/^Усі конкурси$/i, 'list'], [/^(?:Створити|Редагувати) конкурс$/i, 'trophy'],
+  [/^Заявки на участь$/i, 'inbox'], [/^Роботи учасників$/i, 'photo'], [/^Участь у фотоконкурсах$/i, 'trophy'],
+  [/^Подати фотографію$/i, 'camera-plus'], [/^Оберіть своє фото$/i, 'photo'], [/^Показати ще$/i, 'chevron-down'],
+  [/^Голосувати$/i, 'thumb-up'], [/^Скасувати голос$/i, 'thumb-down'], [/^Результати$/i, 'trophy'],
+  [/^Флот$/i, 'bus'], [/^Статистика$/i, 'chart-bar'], [/^Флот за видом транспорту та моделями$/i, 'chart-bar'],
+  [/^Підприємства міста$/i, 'building'], [/^Схеми міста$/i, 'map-2'], [/^Про місто$/i, 'info-circle'],
+  [/^Інформаційні джерела$/i, 'link'], [/^Завантажити схему$/i, 'upload'], [/^Оберіть схему$/i, 'map-2'],
+  [/^Правила публікації фотографій$/i, 'file-text'], [/^Технічні роботи$/i, 'tools'],
+  [/^Завантажити фотографію$/i, 'upload'], [/^(?:\+\s*)?Опублікувати фото$/i, 'camera-plus'],
+  [/^Опублікувати фото$/i, 'camera-plus'], [/^Опублікувати фотографію$/i, 'camera-plus'],
+  [/^Прибрати файл$/i, 'x'], [/^Додати прив’язку$/i, 'link'], [/^Передати в інше депо$/i, 'arrows-exchange'],
+  [/^Передати маршрут$/i, 'arrows-exchange'], [/^Передати транспортний засіб$/i, 'arrows-exchange'],
+  [/^Передати$/i, 'arrows-exchange'], [/^Подати правку$/i, 'pencil-plus'],
+  [/^Додати підприємство$/i, 'building-plus'], [/^\+\s*Додати підприємство$/i, 'building-plus'],
+  [/^Додати ТС$/i, 'bus'], [/^Додати маршрут$/i, 'route'], [/^Дублювати$/i, 'copy'],
+  [/^Редагувати конкурс$/i, 'pencil'], [/^Створити акаунт$/i, 'user-plus'], [/^Вхід$/i, 'login'],
+  [/^Забули пароль\?$/i, 'key'], [/^Відновлення пароля$/i, 'key'], [/^(?:Новий|Змінити) пароль$/i, 'key'],
+  [/^Надіслати лист(?: ще раз)?$/i, 'mail'], [/^У мене вже є код з листа$/i, 'mail-opened'],
+  [/^Назад до входу$/i, 'arrow-left'], [/^Підтвердити кодом$/i, 'key'], [/^Підтвердити$/i, 'check'],
+  [/^Підтвердь пошту$/i, 'mail-check'], [/^Пошту підтверджено$/i, 'mail-check'],
+  [/^Створити місто$/i, 'map-pin-plus'], [/^Мої міста$/i, 'map-pin'], [/^Міста$/i, 'map-pin'],
+  [/^Місто$/i, 'map-pin'], [/^Редактори$/i, 'users'], [/^Локальні редактори міста$/i, 'users'],
+  [/^Опубліковані міста$/i, 'map-pin-check'], [/^Неопубліковані$/i, 'file-off'],
+  [/^Надіслати всім$/i, 'send'], [/^Надіслати$/i, 'send'], [/^Сповіщення$/i, 'bell'],
+  [/^Налаштування$/i, 'settings'], [/^Очистити$/i, 'eraser'], [/^Готово$/i, 'check'],
+  [/^Профіль$/i, 'user'], [/^Фото$/i, 'photo'], [/^Мій профіль$/i, 'user'],
+  [/^Усі фотографії$/i, 'photo'], [/^Усі фотографії автора$/i, 'photo'],
+  [/^Найкращі(?: фотографії(?: автора)?)?$/i, 'star'], [/^Географія(?: фотографій)?$/i, 'world'],
+  [/^Коментарі автора$/i, 'messages'], [/^Останні зміни$/i, 'history'], [/^Журнал публікацій$/i, 'notebook'],
+  [/^Запропонувати прапор$/i, 'flag-plus'], [/^Надіслати на розгляд$/i, 'send'],
+  [/^Адміністративний устрій$/i, 'sitemap'], [/^Фотографії країни$/i, 'photo'],
+  [/^Підписки$/i, 'user-heart'], [/^Підписатися$/i, 'user-plus'], [/^Ви підписані$/i, 'user-check'],
+  [/^Заявки на прапори країн$/i, 'flag'], [/^Імпорт бази$/i, 'file-import'],
+  [/^Транспортний засіб$/i, 'bus'], [/^Історія$/i, 'history'], [/^Профіль транспортного засобу$/i, 'bus'],
+  [/^Акаунт заблоковано$/i, 'lock'], [/^Заявки на фото$/i, 'inbox'], [/^Вибрати файл$/i, 'photo-plus'],
+  [/^Датою публікації(?:\s.*)?$/i, 'calendar-time'], [/^Фотографії цього ТЗ$/i, 'photo'],
+  [/^Пункти$/i, 'list'], [/^=\s*той же$/i, 'equal'], [/^Створити$/i, 'plus'], [/^Я підтвердив$/i, 'circle-check']
 ];
+const UI_ICON_TRANSLATIONS=new Map();
+for(const pack of Object.values(window.LANG||{})){
+  for(const [source,translated] of Object.entries(pack.dict||{})){
+    if(typeof translated==='string'&&UI_ICON_RULES.some(([pattern])=>pattern.test(source))&&!UI_ICON_TRANSLATIONS.has(translated)){
+      UI_ICON_TRANSLATIONS.set(translated,source);
+    }
+  }
+}
 function decorateUiIcon(target) {
   if (!(target instanceof HTMLElement) || target.classList.contains('no-ui-icon') || target.classList.contains('pp-act') || target.querySelector('.ui-icon')) return;
+  if (target.matches('label') && target.querySelector('input,select,textarea,button')) return;
   const label = target.textContent.replace(/\s+/g, ' ').trim();
-  const match = UI_ICON_RULES.find(([pattern]) => pattern.test(label));
+  const match = UI_ICON_RULES.find(([pattern]) => pattern.test(label)) ||
+    UI_ICON_RULES.find(([pattern]) => pattern.test(UI_ICON_TRANSLATIONS.get(label)||''));
   if (!match) return;
   const [pattern, initialIconName] = match;
   const iconName = target.matches('.cv-tab[data-tab="schemes"]') ? 'map-2' : initialIconName;
@@ -3900,8 +4014,10 @@ function decorateUiIcons(root=document) {
 decorateUiIcons();
 new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
   if (node instanceof HTMLElement) {
-    if (node.matches('button, .veh-section-title, .pp-cm-head h3')) decorateUiIcon(node);
+    if (node.matches('button, h1, h2, h3, label, .veh-section-title, .pp-cm-head h3')) decorateUiIcon(node);
     decorateUiIcons(node);
+  } else if(node.nodeType===Node.TEXT_NODE&&node.parentElement?.matches('button, h1, h2, h3, label, .veh-section-title, .pp-cm-head h3')){
+    decorateUiIcon(node.parentElement);
   }
 }))).observe(document.body, { childList: true, subtree: true });
 function normalizeDateParts(day, month, year) {
@@ -7717,7 +7833,7 @@ let phEditId = null;
 let phEditStatus = null;
 let myPhotos = [];
 const UP_FIELDS = ['phFleet', 'phRoute', 'phRouteNote', 'phNote', 'phTags', 'phDD', 'phMM', 'phYYYY', 'phPlace', 'phAuthorName'];
-const PAGES = ['requestsView', 'galleryView', 'schemesView', 'schemePage', 'schemeUploadView', 'myView', 'uploadView', 'photoPage', 'rulesView', 'vehiclePage', 'userProfilePage', 'countryView', 'recentChangesView', 'publicationView', 'followingView'];
+const PAGES = ['requestsView', 'galleryView', 'schemesView', 'schemePage', 'schemeUploadView', 'myView', 'uploadView', 'photoPage', 'rulesView', 'vehiclePage', 'userProfilePage', 'countryView', 'recentChangesView', 'publicationView', 'followingView', 'contestsView'];
 let userProfileCurrent = null;
 let userProfileRequest = 0;
 let userProfileReturnState = null;
@@ -8145,6 +8261,9 @@ async function searchVehicles(value,root,cityId,requestId){const q=String(value|
 function wireVehicleSearch(inputId,resultsId,cityScoped=false){const input=$(inputId),root=$(resultsId);if(!input||!root)return;input.addEventListener('input',()=>{const request=cityScoped?++cityVehicleSearchRequest:++vehicleSearchRequest;searchVehicles(input.value,root,cityScoped?currentId:null,request).catch(()=>{root.textContent='Помилка пошуку';root.classList.remove('hidden')})});input.addEventListener('keydown',event=>{if(event.key==='Escape'){root.classList.add('hidden');input.blur()}});document.addEventListener('click',event=>{if(!root.parentElement.contains(event.target))root.classList.add('hidden')})}
 function route(fromPop) {
   const h = location.hash;
+  if(fromPop&&window.contestReturnState&&h===window.contestReturnState.hash){closeFeatureView('contestReturnState');return}
+  if(h==='#contests'){openContests(null,true);return}
+  if(h.startsWith('#contest=')){openContests(decodeURIComponent(h.slice(9)),true);return}
   if(fromPop&&schemePreviousState&&h===schemePreviousState.hash){closeScheme();return}
   if(!h.startsWith('#scheme='))schemePreviousState=null;
   if(fromPop&&userProfileReturnState&&h===userProfileReturnState.hash){closeUserProfile();return}
@@ -9224,6 +9343,345 @@ async function loadMaintenanceMode(){
   document.querySelector('nav').setAttribute('aria-hidden','true');document.querySelector('main').setAttribute('aria-hidden','true');$('overlay').setAttribute('aria-hidden','true');
 }
 loadMaintenanceMode();
+
+// Photo contests
+const contestEl=id=>$(id);
+let contestCurrent=null,contestEditing=null,contestListRequest=0,contestDetailRequest=0;
+let contestPickerOffset=0,contestPickerBusy=false,contestPickerRequest=0,contestListOrigin=false;
+const contestDate=(value)=>value?new Date(value).toLocaleString(lang==='by'?'be-BY':lang,{dateStyle:'medium',timeStyle:'short'}):'—';
+const contestLocalDate=value=>{if(!value)return'';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+function contestPhase(c){
+  const now=Date.now();
+  if(now<new Date(c.entry_start))return 'Скоро';
+  if(now<new Date(c.entry_end))return 'Прийом робіт';
+  if(now<new Date(c.voting_start))return 'Очікування голосування';
+  if(now<new Date(c.voting_end))return 'Голосування';
+  return 'Завершено';
+}
+function contestNode(tag,cls,value){
+  const node=document.createElement(tag);if(cls)node.className=cls;
+  if(value!=null)node.textContent=String(value);return node;
+}
+function contestButton(label,fn,cls='btn light'){
+  const b=contestNode('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;
+}
+function contestMessage(id,message,ok=false){setMsg(contestEl(id),message,ok)}
+async function contestRows(table,configure){
+  const rows=[];
+  for(let offset=0;;offset+=1000){
+    let base=db.from(table).select('*');
+    base=table==='photo_contest_votes'?base.order('entry_id').order('user_id'):base.order('id');
+    const query=configure(base);
+    const {data,error}=await query.range(offset,offset+999);
+    if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)return rows;
+  }
+}
+async function contestPhotos(ids){
+  const map=new Map(),keys=[...new Set(ids.filter(Boolean))];
+  for(let i=0;i<keys.length;i+=100){
+    const {data,error}=await db.from('photos').select('*').in('id',keys.slice(i,i+100));
+    if(error)throw error;(data||[]).forEach(p=>map.set(p.id,p));
+  }
+  return map;
+}
+function contestScope(c){
+  return c.city_id?((cities.find(x=>x.id===c.city_id)||{}).name||'Місто'):'Весь сайт';
+}
+function contestScoreLabel(rank,score){
+  const labels={
+    uk:['місце','голос','голоси','голосів'],
+    ru:['место','голос','голоса','голосов'],
+    by:['месца','голас','галасы','галасоў'],
+    en:['place','vote','votes','votes']
+  }[lang]||['місце','голос','голоси','голосів'];
+  const plural=new Intl.PluralRules(lang==='by'?'be':lang).select(score);
+  const word=labels[plural==='one'?1:plural==='few'?2:3];
+  return (score>0&&rank<=3?rank+' '+labels[0]+' · ':'')+score+' '+word;
+}
+function contestCover(root,photo){
+  const frame=contestNode('div','contest-cover');
+  if(photo){const img=contestNode('img');img.src=phUrl(photo);img.alt='';img.loading='lazy';frame.appendChild(img)}
+  else frame.appendChild(contestNode('span','','Фотоконкурс'));
+  root.appendChild(frame);
+}
+function contestCard(c,photo){
+  const card=contestNode('button','contest-card');card.type='button';contestCover(card,photo);
+  const body=contestNode('div','contest-card-body');
+  body.append(contestNode('span','contest-phase',contestPhase(c)),contestNode('b','',c.title),
+    contestNode('small','',contestScope(c)+' · '+contestDate(c.entry_end)));
+  card.appendChild(body);card.addEventListener('click',()=>{contestListOrigin=!contestEl('contestsView').classList.contains('hidden');openContests(c.id)});return card;
+}
+async function contestListInto(root,items){
+  const covers=await contestPhotos(items.map(c=>c.cover_photo_id));
+  root.replaceChildren(...items.map(c=>contestCard(c,covers.get(c.cover_photo_id))));
+}
+async function openContests(id=null,fromRoute=false){
+  if(!fromRoute)openFeatureView('contestsView',id?'#contest='+encodeURIComponent(id):'#contests',false,'contestReturnState');
+  else openFeatureView('contestsView',id?'#contest='+encodeURIComponent(id):'#contests',true,'contestReturnState');
+  const token=++contestListRequest;
+  contestEl('contestList').classList.toggle('hidden',!!id);
+  contestEl('contestDetail').classList.toggle('hidden',!id);
+  contestEl('contestPicker').classList.add('hidden');
+  contestEl('contestPageTitle').textContent='Фотоконкурси';
+  contestEl('contestPageMsg').textContent=id?'':'Завантаження…';
+  if(id){await loadContestDetail(id);return}
+  contestCurrent=null;contestDetailRequest++;
+  try{
+    const {data,error}=await db.from('photo_contests').select('*').order('entry_start',{ascending:false});
+    if(error)throw error;if(token!==contestListRequest)return;
+    await contestListInto(contestEl('contestList'),data||[]);
+    if(token===contestListRequest)contestEl('contestPageMsg').textContent=data?.length?'':'Конкурсів поки немає';
+  }catch(error){if(token===contestListRequest)contestEl('contestPageMsg').textContent='Не вдалося завантажити конкурси: '+error.message}
+}
+async function loadContestDetail(id){
+  const token=++contestDetailRequest;
+  contestEl('contestHero').replaceChildren();contestEl('contestActions').replaceChildren();contestEl('contestEntries').replaceChildren();
+  contestEl('contestPageMsg').textContent='Завантаження…';
+  try{
+    const {data:c,error}=await db.from('photo_contests').select('*').eq('id',id).single();
+    if(error)throw error;
+    const entries=await contestRows('photo_contest_entries',q=>q.eq('contest_id',id));
+    const phase=contestPhase(c),finished=Date.now()>=new Date(c.voting_end).getTime();
+    const visible=entries.filter(e=>e.status==='approved'||e.user_id===me.uid);
+    const [photos,votes]=await Promise.all([
+      contestPhotos([c.cover_photo_id,...visible.map(e=>e.photo_id)]),
+      finished?contestRows('photo_contest_votes',q=>q.eq('contest_id',id)):
+        (me.uid?contestRows('photo_contest_votes',q=>q.eq('contest_id',id).eq('user_id',me.uid)):Promise.resolve([]))
+    ]);
+    if(token!==contestDetailRequest)return;
+    contestCurrent=c;contestEl('contestPageMsg').textContent='';
+    const hero=contestEl('contestHero');contestCover(hero,photos.get(c.cover_photo_id));
+    const info=contestNode('div','contest-hero-info');
+    info.append(contestNode('span','contest-phase',phase),contestNode('h1','',c.title),
+      contestNode('p','',contestScope(c)),contestNode('p','contest-description',c.description),
+      contestNode('small','','Прийом: '+contestDate(c.entry_start)+' – '+contestDate(c.entry_end)),
+      contestNode('small','','Голосування: '+contestDate(c.voting_start)+' – '+contestDate(c.voting_end)),
+      contestNode('small','','Максимум робіт: '+c.max_entries));
+    hero.appendChild(info);
+    const actions=contestEl('contestActions');
+    if(phase==='Прийом робіт')actions.appendChild(contestButton('Подати фотографію',()=>{
+      if(!me.uid){openModal('login');return}
+      contestPickerOffset=0;contestEl('contestPhotoChoices').replaceChildren();
+      contestEl('contestPicker').classList.remove('hidden');loadContestChoices();
+    },'btn dark'));
+    const counts=new Map();if(finished)votes.forEach(v=>counts.set(v.entry_id,(counts.get(v.entry_id)||0)+1));
+    const approved=visible.filter(e=>e.status==='approved');
+    const scores=[...new Set(approved.map(e=>counts.get(e.id)||0))].sort((a,b)=>b-a);
+    const mine=new Set(votes.filter(v=>v.user_id===me.uid).map(v=>v.entry_id));
+    const ordered=visible.slice().sort((a,b)=>finished?(counts.get(b.id)||0)-(counts.get(a.id)||0):0);
+    const cards=ordered.map(e=>{
+      const card=contestNode('article','contest-entry'),photo=photos.get(e.photo_id);
+      if(photo){const imageButton=contestButton('',()=>openPhoto(photo,visible.map(x=>photos.get(x.photo_id)).filter(Boolean)),'contest-image-button');
+        contestCover(imageButton,photo);card.appendChild(imageButton)}
+      const body=contestNode('div','contest-card-body');
+      if(e.status!=='approved')body.appendChild(contestNode('small','',e.status==='pending'?'На розгляді':'Відхилено'));
+      if(e.review_note)body.appendChild(contestNode('small','',e.review_note));
+      if(finished&&e.status==='approved'){
+        const score=counts.get(e.id)||0,rank=scores.indexOf(score)+1;
+        body.appendChild(contestNode('b','',contestScoreLabel(rank,score)));
+      }
+      if(phase==='Голосування'&&e.status==='approved')body.appendChild(contestButton(mine.has(e.id)?'Скасувати голос':'Голосувати',async ev=>{
+        if(!me.uid){openModal('login');return}
+        const b=ev.currentTarget;b.disabled=true;
+        try{
+          const result=mine.has(e.id)?await db.from('photo_contest_votes').delete().eq('entry_id',e.id).eq('user_id',me.uid):
+            await db.from('photo_contest_votes').insert({contest_id:id,entry_id:e.id,user_id:me.uid});
+          if(result.error)throw result.error;await loadContestDetail(id);
+        }catch(error){contestEl('contestPageMsg').textContent=error.message;b.disabled=false}
+      }));
+      card.appendChild(body);return card;
+    });
+    contestEl('contestEntries').replaceChildren(...cards);
+    if(!cards.length)contestEl('contestEntries').appendChild(contestNode('p','cv-empty','Робіт поки немає'));
+    contestEl('contestEntriesTitle').textContent=finished?'Результати':'Роботи учасників';
+  }catch(error){if(token===contestDetailRequest)contestEl('contestPageMsg').textContent='Не вдалося завантажити конкурс: '+error.message}
+}
+async function loadContestChoices(){
+  if(!contestCurrent||!me.uid||contestPickerBusy)return;
+  const id=contestCurrent.id,token=++contestPickerRequest;contestPickerBusy=true;
+  contestEl('contestMorePhotos').disabled=true;
+  try{
+    let q=db.from('photos').select('*').eq('owner_id',me.uid).eq('status','approved').order('created_at',{ascending:false});
+    if(contestCurrent.city_id)q=q.eq('city_id',contestCurrent.city_id);
+    const {data,error}=await q.range(contestPickerOffset,contestPickerOffset+49);if(error)throw error;
+    if(token!==contestPickerRequest||contestCurrent?.id!==id)return;
+    const choices=contestEl('contestPhotoChoices');
+    (data||[]).forEach(p=>{
+      const button=contestButton('',async()=>{
+        button.disabled=true;
+        const {error}=await db.from('photo_contest_entries').insert({contest_id:id,photo_id:p.id,user_id:me.uid});
+        if(error){contestEl('contestPageMsg').textContent=error.message;button.disabled=false;return}
+        contestEl('contestPicker').classList.add('hidden');await loadContestDetail(id);
+      },'contest-image-button');contestCover(button,p);choices.appendChild(button);
+    });
+    contestPickerOffset+=(data||[]).length;
+    contestEl('contestMorePhotos').classList.toggle('hidden',(data||[]).length<50);
+    if(!contestPickerOffset)choices.appendChild(contestNode('p','cv-empty','Немає опублікованих фото для участі'));
+  }catch(error){contestEl('contestPageMsg').textContent=error.message}
+  finally{contestPickerBusy=false;contestEl('contestMorePhotos').disabled=false}
+}
+contestEl('contestMorePhotos').addEventListener('click',loadContestChoices);
+contestEl('contestBack').addEventListener('click',()=>{
+  if(contestCurrent&&contestListOrigin){contestListOrigin=false;openContests();return}
+  contestListOrigin=false;
+  if(window.contestReturnState){const state=window.contestReturnState;window.contestReturnState=null;restorePageState(state)}
+  else if(contestCurrent)openContests();
+  else showPage('galleryView','#gallery');
+});
+contestEl('openContests').addEventListener('click',()=>{contestListOrigin=false;openContests()});
+contestEl('galleryContestsAll').addEventListener('click',()=>{contestListOrigin=true;openContests()});
+async function loadContestFeatured(){
+  try{
+    const now=new Date().toISOString();
+    const {data,error}=await db.from('photo_contests').select('*').lte('entry_start',now).gt('voting_end',now).order('entry_start',{ascending:false}).limit(6);
+    if(error||!data?.length)return;
+    await contestListInto(contestEl('galleryContestList'),data);contestEl('galleryContests').classList.remove('hidden');
+  }catch(error){ /* The contest tables may not have been installed yet. */ }
+}
+async function loadCityContests(id){
+  const root=contestEl('cityContestList'),msg=contestEl('cityContestMsg');
+  root.replaceChildren();msg.textContent='Завантаження…';
+  try{
+    const {data,error}=await db.from('photo_contests').select('*').eq('city_id',id).order('entry_start',{ascending:false});
+    if(error)throw error;if(currentId!==id)return;
+    await contestListInto(root,data||[]);msg.textContent=data?.length?'':'Міських конкурсів поки немає';
+  }catch(error){if(currentId===id)msg.textContent='Не вдалося завантажити конкурси: '+error.message}
+}
+let contestCityLoaded=null;
+document.querySelector('.cv-tab[data-tab="contests"]').addEventListener('click',()=>{if(currentId){contestCityLoaded=currentId;loadCityContests(currentId)}});
+const contestOriginalRenderCity=renderCity;
+renderCity=function(...args){
+  const result=contestOriginalRenderCity.apply(this,args);
+  if(currentId&&currentId!==contestCityLoaded&&document.querySelector('.cv-tab[data-tab="contests"]').classList.contains('active')){
+    contestCityLoaded=currentId;loadCityContests(currentId);
+  }
+  return result;
+};
+
+async function loadContestAdmin(){
+  if(!isStaff())return;
+  const list=contestEl('contestAdminList'),reviews=contestEl('contestReviewList');
+  list.replaceChildren(contestNode('p','cv-empty','Завантаження…'));reviews.replaceChildren();
+  contestMessage('contestAdminMsg','');
+  try{
+    const [contests,pending]=await Promise.all([
+      contestRows('photo_contests',q=>q),
+      contestRows('photo_contest_entries',q=>q.eq('status','pending'))
+    ]);
+    list.replaceChildren(...contests.map(c=>{
+      const row=contestNode('div','contest-admin-row');
+      row.append(contestNode('b','',c.title),contestNode('small','',contestScope(c)+' · '+contestPhase(c)),
+        contestButton('Редагувати',()=>showContestForm(c)),contestButton('Відкрити',()=>{contestListOrigin=false;openContests(c.id)}));
+      return row;
+    }));
+    if(!contests.length)list.appendChild(contestNode('p','cv-empty','Конкурсів поки немає'));
+    const photos=await contestPhotos(pending.map(e=>e.photo_id)),names=new Map(contests.map(c=>[c.id,c.title]));
+    reviews.replaceChildren(...pending.map(e=>{
+      const row=contestNode('div','contest-admin-row'),photo=photos.get(e.photo_id);
+      if(photo)contestCover(row,photo);
+      row.appendChild(contestNode('b','',names.get(e.contest_id)||'Фотоконкурс'));
+      async function decide(status){
+        let note=null;
+        if(status==='rejected'){const reason=prompt('Причина відхилення (необов’язково)','');if(reason===null)return;note=reason.trim()||null}
+        const {error}=await db.from('photo_contest_entries').update({status,review_note:note}).eq('id',e.id).eq('status','pending');
+        if(error){contestMessage('contestAdminMsg',error.message);return}
+        await loadContestAdmin();
+      }
+      row.append(contestButton('Прийняти',()=>decide('approved'),'btn green'),contestButton('Відхилити',()=>decide('rejected'),'btn danger'));
+      return row;
+    }));
+    if(!pending.length)reviews.appendChild(contestNode('p','cv-empty','Заявок на розгляд немає'));
+  }catch(error){list.replaceChildren();contestMessage('contestAdminMsg',error.message)}
+}
+async function showContestForm(c=null){
+  if(!isStaff())return;
+  contestEditing=c;contestEl('contestForm').classList.remove('hidden');contestMessage('contestFormMsg','');
+  contestEl('contestFormTitle').textContent=c?'Редагувати конкурс':'Створити конкурс';
+  contestEl('contestTitleInput').value=c?.title||'';contestEl('contestDescription').value=c?.description||'';
+  contestEl('contestScope').value=c?.city_id?'city':'global';
+  const city=contestEl('contestCity');
+  city.replaceChildren(new Option('Оберіть місто',''),...cities.filter(x=>x.is_published).sort((a,b)=>a.name.localeCompare(b.name,'uk')).map(x=>new Option([x.name,x.region,x.country].filter(Boolean).join(' · '),x.id)));
+  city.value=c?.city_id||'';syncContestScope();
+  [['contestEntryStart','entry_start'],['contestEntryEnd','entry_end'],['contestVoteStart','voting_start'],['contestVoteEnd','voting_end']].forEach(([id,key])=>contestEl(id).value=contestLocalDate(c?.[key]));
+  contestEl('contestMax').value=c?.max_entries||3;
+  const cover=contestEl('contestCover');cover.replaceChildren(new Option('Завантаження…',''));
+  try{
+    const {data,error}=await db.from('photos').select('*').eq('status','approved').order('created_at',{ascending:false}).limit(200);
+    if(error)throw error;
+    const list=data||[];
+    if(c?.cover_photo_id&&!list.some(p=>p.id===c.cover_photo_id)){
+      const extra=await contestPhotos([c.cover_photo_id]);if(extra.has(c.cover_photo_id))list.unshift(extra.get(c.cover_photo_id));
+    }
+    cover.replaceChildren(new Option('Без обкладинки',''),...list.map(p=>new Option([p.model,p.caption,p.id].filter(Boolean).join(' · '),p.id)));
+    cover.value=c?.cover_photo_id||'';
+  }catch(error){cover.replaceChildren(new Option('Без обкладинки',''));contestMessage('contestFormMsg',error.message)}
+  contestEl('contestForm').scrollIntoView({block:'nearest'});
+}
+function syncContestScope(){
+  const local=contestEl('contestScope').value==='city';
+  contestEl('contestCityWrap').classList.toggle('hidden',!local);contestEl('contestCity').required=local;
+}
+contestEl('contestScope').addEventListener('change',syncContestScope);
+contestEl('contestCreate').addEventListener('click',()=>showContestForm());
+contestEl('contestFormCancel').addEventListener('click',()=>{contestEditing=null;contestEl('contestForm').classList.add('hidden')});
+contestEl('contestForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(!isStaff()||!me.uid)return;
+  const dates=['contestEntryStart','contestEntryEnd','contestVoteStart','contestVoteEnd'].map(id=>new Date(contestEl(id).value));
+  if(dates.some(d=>Number.isNaN(d.getTime()))||!(dates[0]<dates[1]&&dates[1]<=dates[2]&&dates[2]<dates[3])){
+    contestMessage('contestFormMsg','Перевірте строки прийому та голосування');return;
+  }
+  const title=contestEl('contestTitleInput').value.trim(),cityId=contestEl('contestScope').value==='city'?contestEl('contestCity').value:null;
+  if(!title||cityId===''){contestMessage('contestFormMsg','Вкажіть назву та місто');return}
+  const row={title,description:contestEl('contestDescription').value.trim(),city_id:cityId,
+    cover_photo_id:contestEl('contestCover').value||null,entry_start:dates[0].toISOString(),entry_end:dates[1].toISOString(),
+    voting_start:dates[2].toISOString(),voting_end:dates[3].toISOString(),max_entries:Number(contestEl('contestMax').value)};
+  const submit=ev.currentTarget.querySelector('[type="submit"]');submit.disabled=true;
+  try{
+    const result=contestEditing?await db.from('photo_contests').update(row).eq('id',contestEditing.id):
+      await db.from('photo_contests').insert({...row,created_by:me.uid});
+    if(result.error)throw result.error;
+    contestEl('contestForm').classList.add('hidden');contestEditing=null;
+    await loadContestAdmin();loadContestFeatured();
+  }catch(error){contestMessage('contestFormMsg',error.message)}
+  finally{submit.disabled=false}
+});
+document.querySelectorAll('.staff-tab').forEach(tab=>tab.addEventListener('click',()=>{
+  const selected=tab.dataset.staff==='contests';
+  contestEl('staffContests').classList.toggle('hidden',!selected);
+  if(!selected)contestEl('contestForm').classList.add('hidden');
+  if(selected)loadContestAdmin();
+}));
+async function loadProfileContests(uid){
+  const root=contestEl('profileContestList');root.replaceChildren();
+  try{
+    const entries=await contestRows('photo_contest_entries',q=>q.eq('user_id',uid));
+    const ids=[...new Set(entries.filter(e=>e.status==='approved').map(e=>e.contest_id))];
+    if(!ids.length){root.appendChild(contestNode('p','cv-empty','Участі поки немає'));return}
+    const {data,error}=await db.from('photo_contests').select('*').in('id',ids);if(error)throw error;
+    const nodes=[];
+    for(const c of data||[]){
+      let label=c.title;
+      if(Date.now()>=new Date(c.voting_end).getTime()){
+        const [all,votes]=await Promise.all([contestRows('photo_contest_entries',q=>q.eq('contest_id',c.id).eq('status','approved')),contestRows('photo_contest_votes',q=>q.eq('contest_id',c.id))]);
+        const counts=new Map();votes.forEach(v=>counts.set(v.entry_id,(counts.get(v.entry_id)||0)+1));
+        const scores=[...new Set(all.map(e=>counts.get(e.id)||0))].sort((a,b)=>b-a);
+        const rank=Math.min(...all.filter(e=>e.user_id===uid).map(e=>scores.indexOf(counts.get(e.id)||0)+1));
+        if(rank<=3&&all.some(e=>e.user_id===uid&&(counts.get(e.id)||0)>0))label+=' · '+rank+' '+({ru:'место',en:'place',by:'месца',uk:'місце'}[lang]||'місце');
+      }
+      nodes.push(contestButton(label,()=>{contestListOrigin=false;openContests(c.id)}));
+    }
+    if(userProfileCurrent===uid)root.replaceChildren(...nodes);
+  }catch(error){if(userProfileCurrent===uid)root.replaceChildren()}
+}
+const contestOriginalOpenUserProfile=openUserProfile;
+openUserProfile=async function(uid,...args){
+  const result=await contestOriginalOpenUserProfile.call(this,uid,...args);
+  if(userProfileCurrent===uid)loadProfileContests(uid);
+  return result;
+};
+loadContestFeatured();
+
+
 
 </script>
 <style>
