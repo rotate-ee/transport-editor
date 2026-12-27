@@ -5430,7 +5430,7 @@ async function loadEnterprises() {
   }
   const { data, error } = await db.from('enterprises').select('*').eq('city_id', id).order('created_at');
   if (id !== currentId) return;
-  enterprises = error ? [] : data || [];
+  enterprises = (error ? [] : data || []).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'uk', { numeric: true }));
   const emptyText = error ? error.message : 'Підприємств поки немає';
   $('entEmpty').textContent = emptyText;
   $('entEmptyEdit').textContent = emptyText;
@@ -8082,7 +8082,7 @@ async function phFillEnts(selId) {
   }
   const cityIds=photoVehicleCityIds(phCityId,phRegionLocation);
   const r=await db.from('enterprises').select('id, name, transport_types, city_id').in('city_id',cityIds).order('created_at');
-  const list=r.data||[];
+  const list=(r.data||[]).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'uk', { numeric: true }));
   if (tok !== phTok) return;
   phEnts = list;
   phEntId = list.some(e => e.id === selId) ? selId : null;
