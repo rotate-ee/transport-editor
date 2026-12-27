@@ -4296,10 +4296,15 @@ db.auth.onAuthStateChange((event, session) => {
     if (p.file) setTimeout(async () => { await uploadAvatar(session.user.id, p.file); render(session); }, 0);
   }
   setTimeout(() => {
-    render(session);
-    loadCities().then(() => {
+    const rendered = render(session);
+    loadCities().then(async () => {
       refreshApprovedCountryFlags().then(()=>drawTree());
-      if (!routed) { routed = true; route(); }
+      if (!routed) {
+        routed = true;
+        // чекаємо профіль, інакше сторінки для авторизованих думають, що ви не увійшли
+        try { await rendered; } catch (e) { console.error(e); }
+        route();
+      }
     });
   }, 0);
 });
@@ -8376,7 +8381,9 @@ function route(fromPop) {
   if(fromPop&&window.publicationReturnState&&h===window.publicationReturnState.hash){closeFeatureView('publicationReturnState');return}
   if(fromPop&&window.followingReturnState&&h===window.followingReturnState.hash){closeFeatureView('followingReturnState');return}
   if (!h.startsWith('#user=')) userProfileReturnState = null;
-  if (h === '#rules') openRules(false);
+  if (h.startsWith('#city=') || h === '#staff') restoreFromHash(h);
+  else if (h === '#scheme-upload') openSchemeUpload();
+  else if (h === '#rules') openRules(false);
   else if (h === '#upload') openPhotoForm();
   else if (h === '#my') openMyPhotos();
   else if (h === '#gallery') openGallery();
@@ -10049,6 +10056,49 @@ loadContestFeatured();
   };
 })();
 
+</script>
+<script>
+/* Запам'ятовує місто, підприємство, вкладку та Staff в адресі, щоб перезавантаження нічого не скидало */
+(() => {
+  let restoring = false;
+  const setHash = hash => { if (location.hash !== hash) history.replaceState(null, '', hash); lastHandledHash = hash; };
+  function saveCity() {
+    if (restoring || !currentId || !cities.some(c => c.id === currentId)) return;
+    const q = new URLSearchParams({ city: currentId });
+    if (curEnt && curEnt.city_id === currentId) q.set('ent', curEnt.id);
+    const tab = document.querySelector('.cv-tab.active');
+    if (tab) q.set('tab', tab.dataset.tab);
+    setHash('#' + q);
+  }
+  const originalRender = renderCity;
+  renderCity = function (...args) {
+    const result = originalRender.apply(this, args);
+    saveCity();
+    return result;
+  };
+  document.querySelectorAll('.cv-tab').forEach(t => t.addEventListener('click', saveCity));
+  $('openRequests').addEventListener('click', () => setHash('#staff'));
+
+  window.restoreFromHash = async function (hash) {
+    if (hash === '#staff') { if (me.uid) $('openRequests').click(); return; }
+    const q = new URLSearchParams(hash.slice(1));
+    const city = cities.find(c => String(c.id) === q.get('city'));
+    if (!city) return;
+    restoring = true;
+    try {
+      showCity(city.id);
+      const tab = [...document.querySelectorAll('.cv-tab')].find(t => t.dataset.tab === q.get('tab'));
+      if (tab) tab.click();
+      if (q.get('ent')) {
+        const { data } = await db.from('enterprises').select('*').eq('id', q.get('ent')).maybeSingle();
+        if (data && currentId === city.id) openEntPage(data);
+      }
+    } finally {
+      restoring = false;
+      if (location.hash === '' || location.hash === hash) setHash(hash);
+    }
+  };
+})();
 </script>
 </body>
 </html>
