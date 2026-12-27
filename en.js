@@ -6,6 +6,13 @@
   weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
 
   dict: {
+    "Прийняти умовно": "Approve conditionally",
+    "Зняти умовну публікацію": "Remove conditional status",
+    "Умовна публікація": "Conditional publication",
+    "Причина умовної публікації": "Reason for conditional publication",
+    "Фото прийнято умовно": "Photo conditionally approved",
+    "Ресурси сайту": "Site resources",
+    "Telegram-бот підтримки": "Telegram support bot",
     "Оголошення": "Announcements",
     "Нове оголошення": "New announcement",
     "Заголовок": "Title",
