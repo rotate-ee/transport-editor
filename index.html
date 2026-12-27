@@ -965,6 +965,19 @@ main {
   font-size: 15px;
   color: #222222;
 }
+#viSources a.source-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 22px;
+  text-decoration: none;
+}
+#viSources a.discord { background: #5865F2; }
+#viSources a.telegram { background: #229ED9; }
 #viSources a {
   color: #3b6fd4;
   word-break: break-all;
@@ -3678,7 +3691,9 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
         <label>Населення<input id="cityPopulation" type="number" min="0" step="1"></label>
         <label>Рік заснування<input id="cityFounded" type="number" step="1"></label>
         <label>Площа (км²)<input id="cityArea" type="number" min="0" step="any"></label>
-        <label class="full">Контакти автора<input id="cityContacts" type="text" maxlength="300"></label>
+        <label class="full">Discord<input id="cityDiscord" type="text" maxlength="120" placeholder="discord.gg/..."></label>
+        <label class="full">Telegram<input id="cityTelegram" type="text" maxlength="120" placeholder="t.me/... або @назва"></label>
+        <label class="full">Інші джерела<input id="cityContacts" type="text" maxlength="300"></label>
         <label class="full">Опис<textarea id="cityDesc" rows="5" maxlength="5000"></textarea></label>
       </div>
       <div class="city-foot">
@@ -4655,9 +4670,51 @@ function isCityEditor(id) {
   return !!me.uid && (editorsByCity[id] || []).some(x => x.user_id === me.uid);
 }
 
+function socialKind(value) {
+  try {
+    const u = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+    const host = u.hostname.replace(/^www\./, '');
+    if (u.pathname.length < 2) return null;
+    if (host === 'discord.gg' || host === 'discord.com') return { type: 'discord', url: u.href };
+    if (host === 't.me' || host === 'telegram.me') return { type: 'telegram', url: u.href };
+  } catch (e) {}
+  return null;
+}
+/* '' = поле порожнє, null = помилка */
+function socialUrl(type, raw) {
+  let value = raw.trim();
+  if (!value) return '';
+  if (type === 'telegram' && /^@?[a-z0-9_]{4,32}$/i.test(value)) value = 't.me/' + value.replace('@', '');
+  if (type === 'discord' && /^[a-z0-9-]{2,32}$/i.test(value)) value = 'discord.gg/' + value;
+  const found = socialKind(value);
+  return found && found.type === type && !/[\s,;]/.test(value) ? found.url : null;
+}
+function splitSources(text) {
+  const result = { discord: '', telegram: '', other: [] };
+  (text || '').split(/[\s,;]+/).filter(Boolean).forEach(part => {
+    const found = socialKind(part);
+    if (found && !result[found.type]) result[found.type] = found.url;
+    else result.other.push(part);
+  });
+  result.other = result.other.join(' ');
+  return result;
+}
 function renderSources(text) {
   const parts = (text || '').split(/[\s,;]+/).filter(Boolean);
   const nodes = parts.map(p => {
+    const social = socialKind(p);
+    if (social) {
+      const link = document.createElement('a');
+      const label = social.type === 'discord' ? 'Discord' : 'Telegram';
+      link.href = social.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'source-icon ' + social.type;
+      link.title = label;
+      link.setAttribute('aria-label', label);
+      link.innerHTML = '<i class="ti ti-brand-' + social.type + '" aria-hidden="true"></i>';
+      return link;
+    }
     let url = null;
     if (/^https?:\/\//i.test(p)) url = p;
     else if (/^(www\.)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(p)) url = 'https://' + p;
@@ -4881,7 +4938,10 @@ $('editCity').addEventListener('click', () => {
   $('cityPopulation').value = c.population != null ? c.population : '';
   $('cityFounded').value = c.founded_year != null ? c.founded_year : '';
   $('cityArea').value = c.area_km2 != null ? c.area_km2 : '';
-  $('cityContacts').value = c.author_contacts || '';
+  const sources = splitSources(c.author_contacts);
+  $('cityDiscord').value = sources.discord;
+  $('cityTelegram').value = sources.telegram;
+  $('cityContacts').value = sources.other;
   $('cityDesc').value = c.description || '';
   $('cityTitle').textContent = 'Редагувати місто';
   setCityTab('city');
@@ -4968,9 +5028,19 @@ $('cityForm').addEventListener('submit', async e => {
     population: num('cityPopulation'),
     founded_year: num('cityFounded'),
     area_km2: num('cityArea'),
-    author_contacts: text('cityContacts'),
     description: text('cityDesc')
   };
+  const discord = socialUrl('discord', $('cityDiscord').value);
+  const telegram = socialUrl('telegram', $('cityTelegram').value);
+  if (discord === null || telegram === null) {
+    setMsg($('cityMsg'), discord === null ? 'Невірне посилання Discord' : 'Невірне посилання Telegram');
+    return;
+  }
+  row.author_contacts = [discord, telegram, $('cityContacts').value.trim()].filter(Boolean).join(' ') || null;
+  if ((row.author_contacts || '').length > 300) {
+    setMsg($('cityMsg'), 'Джерела разом довші за 300 символів');
+    return;
+  }
   if (!row.name || !row.country) {
     setMsg($('cityMsg'), 'Заповни назву і країну');
     return;
