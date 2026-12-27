@@ -8559,7 +8559,7 @@ async function openPhotoForm(p) {
   upReset();
   phRegionLocation=p?photoRegionLocation(p):null;
   phCityId = start ? start.id : null;
-  phSetBtn('phCityBtn', phRegionLocation?[phRegionLocation.region,phRegionLocation.country].filter(Boolean).join(' | '):(start ? phCityList.find(x => x.key === start.id).name : 'Оберіть місто'));
+  phSetBtn('phCityBtn', phRegionLocation?[phRegionLocation.region,phRegionLocation.country].filter(Boolean).join(' • '):(start ? phCityList.find(x => x.key === start.id).name : 'Оберіть місто'));
   phTypeKey = p ? p.transport : null;
   phCatName = p && p.category ? p.category : PH_CATS[0];
   phSetBtn('phCatBtn', phCatName);
