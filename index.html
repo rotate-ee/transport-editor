@@ -5956,7 +5956,7 @@ $('vpPublish').addEventListener('click',async()=>{
   await openPhotoForm();
   if($('uploadView').classList.contains('hidden'))return;
   const city=cities.find(c=>c.id===v.city_id);
-  if(city){phRegionLocation=null;phCityId=city.id;phSetBtn('phCityBtn',city.name+(city.country?' · '+city.country:''));await phFillEnts(v.enterprise_id)}
+  if(city){phRegionLocation=null;phCityId=city.id;phSetBtn('phCityBtn',city.name+(city.country?' ● '+city.country:''));await phFillEnts(v.enterprise_id)}
   phVehSel=await phEnrichVeh([v]);phShowVeh();
 });
 async function loadVehicleEnterpriseHistory(v){
@@ -8551,7 +8551,7 @@ async function openPhotoForm(p) {
     alert('Поки немає міст');
     return;
   }
-  phCityList = list.map(c => ({ key: c.id, name: c.name + (c.country ? ' · ' + c.country : '') }));
+  phCityList = list.map(c => ({ key: c.id, name: c.name + (c.country ? ' ● ' + c.country : '') }));
   const start = (p && list.find(c => c.id === p.city_id)) || list.find(c => c.id === currentId) || null;
   const pref = p ? p.enterprise_id : (start && curEnt && curEnt.city_id === start.id ? curEnt.id : null);
   phEditId = p ? p.id : null;
@@ -8559,7 +8559,7 @@ async function openPhotoForm(p) {
   upReset();
   phRegionLocation=p?photoRegionLocation(p):null;
   phCityId = start ? start.id : null;
-  phSetBtn('phCityBtn', phRegionLocation?[phRegionLocation.region,phRegionLocation.country].filter(Boolean).join(' • '):(start ? phCityList.find(x => x.key === start.id).name : 'Оберіть місто'));
+  phSetBtn('phCityBtn', phRegionLocation?[phRegionLocation.region,phRegionLocation.country].filter(Boolean).join(' ● '):(start ? phCityList.find(x => x.key === start.id).name : 'Оберіть місто'));
   phTypeKey = p ? p.transport : null;
   phCatName = p && p.category ? p.category : PH_CATS[0];
   phSetBtn('phCatBtn', phCatName);
@@ -8737,7 +8737,7 @@ function openCityTree() {
 }
 
 $('phCityBtn').addEventListener('click', openCityTree);
-function pickPhotoRegion(item){if(!item||!item.city_id)return;phRegionLocation={region:item.region,country:item.country};phCityId=item.city_id;phSetBtn('phCityBtn',[item.region,item.country].filter(Boolean).join(' | '));phTypeKey=null;phVehSel=[];phRouteSel=null;phShowVeh();phSetBad('fleet',false);phSetBad('route',false);phFillEnts(null).then(()=>{phCheckFleet();phCheckRoute()});closeModal()}
+function pickPhotoRegion(item){if(!item||!item.city_id)return;phRegionLocation={region:item.region,country:item.country};phCityId=item.city_id;phSetBtn('phCityBtn',[item.region,item.country].filter(Boolean).join(' ● '));phTypeKey=null;phVehSel=[];phRouteSel=null;phShowVeh();phSetBad('fleet',false);phSetBad('route',false);phFillEnts(null).then(()=>{phCheckFleet();phCheckRoute()});closeModal()}
 $('phOwn').addEventListener('change',syncPhotoAuthorField);
 
 $('phCatBtn').addEventListener('click', () => openList('Категорія', PH_CATS.map(c => ({ key: c, name: c })), phCatName, it => {
