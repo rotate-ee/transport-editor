@@ -3490,7 +3490,6 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
     <div class="veh-page-heading"><div class="veh-page-id"><span id="vpFleet" class="veh-page-fleet hidden"></span><span id="vpPlate" class="veh-page-plate hidden"></span></div><div class="veh-page-name"><h1 id="vpModel">Транспортний засіб</h1><span id="vpYear"></span></div></div>
   </div>
   <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus ui-icon" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpNumber" type="button">Змінити номери</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
-  <section id="vpNumberSection" class="hidden"><h2 class="veh-section-title">Історія номерів</h2><div class="veh-history-scroll"><table class="veh-history-table"><thead><tr><th>Бортовий №</th><th>Додатковий №</th><th>Державний №</th><th>Від</th><th>До</th></tr></thead><tbody id="vpNumberHistory"></tbody></table></div></section>
   <section id="vpHistoryTextSection" class="hidden"><h2 class="veh-section-title">Історія</h2><p id="vpHistoryText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></section>
   <h2 class="veh-section-title">Історія транспортного засобу</h2><div class="veh-history-scroll"><table class="veh-history-table"><thead><tr><th>Місто / регіон</th><th>Депо / підприємство</th><th>Державний номер</th><th>Від</th><th>До</th></tr></thead><tbody id="vpHistory"></tbody></table></div>
   <h2 class="veh-section-title">Характеристики</h2><div class="veh-facts" id="vpFacts"></div>
@@ -5942,13 +5941,6 @@ function vehicleNumberHistoryUpdate(source,next,date,correction=false){
   if(!correction&&[previous.fleet_no,previous.extra_no,previous.plate_no].some(Boolean))history.push({...previous,to:date});
   return {number_history:history,number_since:correction?source.number_since||null:date,number_search:history.flatMap(item=>[item.fleet_no,item.extra_no,item.plate_no]).filter(Boolean).join(' ')};
 }
-function renderVehicleNumberHistory(v){
-  const history=Array.isArray(v.number_history)?v.number_history:[];
-  $('vpNumberSection').classList.toggle('hidden',!history.length&&!v.number_since);
-  $('vpNumberHistory').replaceChildren(...[...history,{...vehicleNumberSnapshot(v),to:null}].map(item=>{
-    const row=document.createElement('tr');[item.fleet_no,item.extra_no,item.plate_no,item.from,item.to||'Дотепер'].forEach(value=>{const cell=document.createElement('td');cell.textContent=value||'—';row.appendChild(cell)});return row;
-  }));
-}
 function syncVehicleNumberDate(){
   const changed=!!vehEditingId&&!!vehEditingSource&&vehicleNumbersChanged(vehEditingSource,{fleet_no:$('vehFleet').value,extra_no:$('vehExtra').value,plate_no:$('vehPlate').value});
   $('vehNumberDateWrap').classList.toggle('hidden',!changed);$('vehNumberDate').required=changed&&!$('vehNumberCorrection').checked;$('vehNumberDate').disabled=!changed||$('vehNumberCorrection').checked;
@@ -5962,7 +5954,7 @@ function openVehicleProfile(v, editable=false, sourcePhoto=null) {
   vehPageCurrent=v;vehPageEditable=editable;vhCur=v;const fleet=String(v.fleet_no||'').trim(),plate=String(v.plate_no||'').trim();
   $('vpFleet').textContent=fleet;$('vpFleet').classList.toggle('hidden',!fleet);$('vpPlate').textContent=plate;$('vpPlate').classList.toggle('hidden',!plate);const vehicleColor=statColor(VEH_STATUSES,v.status);$('vpFleet').style.setProperty('--vc',vehicleColor);$('vpPlate').style.setProperty('--vc',vehicleColor);
   $('vpModel').textContent=String(v.model||'Транспортний засіб').trim();$('vpYear').textContent=v.build_year?String(v.build_year):'';  $('vpEdit').classList.toggle('hidden',!editable);$('vpTransfer').classList.toggle('hidden',!editable||!v.id);$('vpSuggest').classList.toggle('hidden',!me.uid||editable||!v.id);
-  $('vpNumber').classList.toggle('hidden',!editable||!v.id);renderVehicleNumberHistory(v);
+  $('vpNumber').classList.toggle('hidden',!editable||!v.id);
   const city=cities.find(c=>c.id===v.city_id), enterprise=enterprises.find(e=>e.id===v.enterprise_id)||(curEnt&&curEnt.id===v.enterprise_id?curEnt:null);
   renderVehiclePageLocation(city,enterprise,v);
   const tp=ENT_TYPES.find(t=>t.key===v.vehicle_type),st=VEH_STATUSES.find(x=>x.key===v.status);$('vpFacts').replaceChildren();
@@ -6016,9 +6008,16 @@ async function loadVehicleEnterpriseHistory(v){
   list.sort((a,b)=>historyDateValue(a.arrived||a.start_date)-historyDateValue(b.arrived||b.start_date));
   const rows=list.map(x=>{
     const city=cityMap.get(x.city_id)||cities.find(c=>c.id===x.city_id),ent=entMap.get(x.enterprise_id)||enterprises.find(e=>e.id===x.enterprise_id);
-    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.arrived,x.start_date,x.written_off);return row[0];
+    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.id===v.id?(x.number_since||x.arrived):x.arrived,x.start_date,x.written_off);return {date:historyDateValue(x.number_since||x.arrived||x.start_date),row:row[0]};
   });
-  $('vpHistory').replaceChildren(...rows);
+  const numberRows=(Array.isArray(v.number_history)?v.number_history:[]).map(item=>{
+    const label=[item.fleet_no&&'Борт. № '+item.fleet_no,item.extra_no&&'Дод. № '+item.extra_no,item.plate_no&&'Держ. № '+item.plate_no].filter(Boolean).join(' · ')||'Зміна номера';
+    const row=document.createElement('tr');
+    ['Зміна номера','—',label,item.from||'—',item.to||'—'].forEach((value,index)=>{const cell=document.createElement('td');if(index===2){const badge=document.createElement('span');badge.className='veh-history-plate';badge.textContent=value;cell.appendChild(badge)}else cell.textContent=value;row.appendChild(cell)});
+    return {date:historyDateValue(item.from),row};
+  });
+  const combined=[...rows,...numberRows].sort((a,b)=>a.date-b.date).map(item=>item.row);
+  $('vpHistory').replaceChildren(...combined);
 }
 async function loadVehicleProfilePhotos(v,sourcePhoto){
   const groupIds=new Set(v.id?[v.id]:[]);
