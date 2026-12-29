@@ -2470,9 +2470,12 @@ html[data-theme="dark"] .ph-info, html[data-theme="dark"] .cv-fav { color: var(-
 .up-f > span { font-size: 13px; font-weight: 700; color: #777; }
 .up-f .dd-btn { height: 40px; border-color: #c8c8c8; font-size: 15px; }
 .up-location-pick{display:block}
-.up-in { width: 100%; height: 40px; padding: 0 14px; border: 1px solid #c8c8c8; border-radius: 8px; background: #fff; color: #222; font: inherit; font-size: 15px; box-sizing: border-box; outline: none; }
+.up-in { width: 100%; height: 40px; padding: 0 14px; border: 1px solid #c8c8c8; border-radius: 8px; background: #fff; color: #222; font: inherit; font-size: 15px; box-sizing: border-box; outline: none; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease; }
+input.up-in[type="date"] { min-width: 0; padding-inline: 12px; color-scheme: light; }
+input.up-in[type="date"]::-webkit-calendar-picker-indicator { width: 18px; height: 18px; margin-left: 8px; cursor: pointer; opacity: .72; }
+.up-in:hover:not(:disabled) { border-color: #999; }
 textarea.up-in { height: auto; padding: 10px 14px; resize: vertical; }
-.up-in:focus { border-color: #808080; }
+.up-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 .up-date { display: grid; grid-template-columns: 64px 64px 90px 1fr; gap: 8px; }
 .up-row { display: flex; gap: 8px; }
 .up-note { margin: 0; font-size: 13px; color: #666; line-height: 1.4; }
@@ -2481,6 +2484,8 @@ textarea.up-in { height: auto; padding: 10px 14px; resize: vertical; }
 .up-foot .msg { flex: 1 0 100%; text-align: center; }
 #uploadView.editing .up-drop, #uploadView.editing .up-clear { display: none; }
 html[data-theme="dark"] .up-in { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+html[data-theme="dark"] input.up-in[type="date"] { color-scheme: dark; }
+html[data-theme="dark"] input.up-in[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.88); opacity: .85; }
 html[data-theme="dark"] .up-drop { border-color: var(--border); }
 html[data-theme="dark"] .up-note { color: var(--muted); }
 html[data-theme="dark"] .up-f .dd-btn { border-color: var(--border); }
@@ -3733,7 +3738,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
         <label>Борт. №<input id="vehFleet" type="text" maxlength="30"></label>
         <label>Дод. №<input id="vehExtra" type="text" maxlength="30"></label>
         <div class="veh-pick"><span>Держ. №</span><div class="plate-row"><input id="vehPlate" type="text" maxlength="30"><button class="plate-gen" id="plateGen" type="button" title="Тип номера"><i class="dd-arrow"></i></button></div></div>
-        <div id="vehNumberDateWrap" class="full hidden"><label>Дата зміни номерів<input id="vehNumberDate" type="date"></label><label><input id="vehNumberCorrection" type="checkbox"> Це виправлення помилки в номері</label><small>Попередні номери залишаться в історії цього ТС.</small></div>
+        <div id="vehNumberDateWrap" class="full hidden"><label>Дата зміни номерів<input id="vehNumberDate" class="up-in" type="date"></label><label><input id="vehNumberCorrection" type="checkbox"> Це виправлення помилки в номері</label><small>Попередні номери залишаться в історії цього ТС.</small></div>
         <div class="veh-pick"><span>Тип ТЗ</span><button class="dd-btn" id="vehTypeBtn" type="button"><span class="dd-label"></span><i class="dd-arrow"></i></button></div>
         <label>Модель *<input id="vehModel" type="text" maxlength="100" required></label>
         <label>Заводський №<input id="vehFactory" type="text" maxlength="50"></label>
