@@ -2471,8 +2471,6 @@ html[data-theme="dark"] .ph-info, html[data-theme="dark"] .cv-fav { color: var(-
 .up-f .dd-btn { height: 40px; border-color: #c8c8c8; font-size: 15px; }
 .up-location-pick{display:block}
 .up-in { width: 100%; height: 40px; padding: 0 14px; border: 1px solid #c8c8c8; border-radius: 8px; background: #fff; color: #222; font: inherit; font-size: 15px; box-sizing: border-box; outline: none; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease; }
-input.up-in[type="date"] { min-width: 0; padding-inline: 12px; color-scheme: light; }
-input.up-in[type="date"]::-webkit-calendar-picker-indicator { width: 18px; height: 18px; margin-left: 8px; cursor: pointer; opacity: .72; }
 .up-in:hover:not(:disabled) { border-color: #999; }
 textarea.up-in { height: auto; padding: 10px 14px; resize: vertical; }
 .up-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
@@ -2484,8 +2482,6 @@ textarea.up-in { height: auto; padding: 10px 14px; resize: vertical; }
 .up-foot .msg { flex: 1 0 100%; text-align: center; }
 #uploadView.editing .up-drop, #uploadView.editing .up-clear { display: none; }
 html[data-theme="dark"] .up-in { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-html[data-theme="dark"] input.up-in[type="date"] { color-scheme: dark; }
-html[data-theme="dark"] input.up-in[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.88); opacity: .85; }
 html[data-theme="dark"] .up-drop { border-color: var(--border); }
 html[data-theme="dark"] .up-note { color: var(--muted); }
 html[data-theme="dark"] .up-f .dd-btn { border-color: var(--border); }
@@ -3489,7 +3485,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
   <div class="vp-summary"><div class="veh-page-location" id="vpLocation"></div>
     <div class="veh-page-heading"><div class="veh-page-id"><span id="vpFleet" class="veh-page-fleet hidden"></span><span id="vpPlate" class="veh-page-plate hidden"></span></div><div class="veh-page-name"><h1 id="vpModel">Транспортний засіб</h1><span id="vpYear"></span></div></div>
   </div>
-  <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus ui-icon" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpNumber" type="button">Змінити номери</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
+  <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus ui-icon" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
   <section id="vpHistoryTextSection" class="hidden"><h2 class="veh-section-title">Історія</h2><p id="vpHistoryText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></section>
   <h2 class="veh-section-title">Історія транспортного засобу</h2><div class="veh-history-scroll"><table class="veh-history-table"><thead><tr><th>Місто / регіон</th><th>Депо / підприємство</th><th>Державний номер</th><th>Від</th><th>До</th></tr></thead><tbody id="vpHistory"></tbody></table></div>
   <h2 class="veh-section-title">Характеристики</h2><div class="veh-facts" id="vpFacts"></div>
@@ -3737,7 +3733,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
         <label>Борт. №<input id="vehFleet" type="text" maxlength="30"></label>
         <label>Дод. №<input id="vehExtra" type="text" maxlength="30"></label>
         <div class="veh-pick"><span>Держ. №</span><div class="plate-row"><input id="vehPlate" type="text" maxlength="30"><button class="plate-gen" id="plateGen" type="button" title="Тип номера"><i class="dd-arrow"></i></button></div></div>
-        <div id="vehNumberDateWrap" class="full hidden"><label>Дата зміни номерів<input id="vehNumberDate" class="up-in" type="date"></label><label><input id="vehNumberCorrection" type="checkbox"> Це виправлення помилки в номері</label><small>Попередні номери залишаться в історії цього ТС.</small></div>
+        
         <div class="veh-pick"><span>Тип ТЗ</span><button class="dd-btn" id="vehTypeBtn" type="button"><span class="dd-label"></span><i class="dd-arrow"></i></button></div>
         <label>Модель *<input id="vehModel" type="text" maxlength="100" required></label>
         <label>Заводський №<input id="vehFactory" type="text" maxlength="50"></label>
@@ -5904,7 +5900,6 @@ function openVehForm(v) {
   $('vehFleet').value = v ? v.fleet_no : '';
   $('vehExtra').value = v && v.extra_no ? v.extra_no : '';
   $('vehPlate').value = v && v.plate_no ? v.plate_no : '';
-  $('vehNumberDateWrap').classList.add('hidden');$('vehNumberDate').value='';$('vehNumberDate').required=false;$('vehNumberCorrection').checked=false;
   $('vehModel').value = v ? v.model : '';
   $('vehFactory').value = v && v.factory_no ? v.factory_no : '';
   $('vehYear').value = v && v.build_year != null ? v.build_year : '';
@@ -5933,20 +5928,6 @@ function addVehHistoryRow(rows,cityName,entName,plate,status,arrived,startDate,w
   const td=document.createElement('td'),badge=document.createElement('span');badge.className='veh-history-plate';badge.textContent=cleanVehicleNumber(plate)||'—';badge.style.setProperty('--vc',statColor(VEH_STATUSES,status));td.appendChild(badge);tr.appendChild(td);
   [arrived||startDate||'—',writtenOff||'—'].forEach(value=>{const cell=document.createElement('td');cell.textContent=value;tr.appendChild(cell)});rows.push(tr);
 }
-function vehicleNumberSnapshot(v){return {fleet_no:cleanVehicleNumber(v.fleet_no),extra_no:cleanVehicleNumber(v.extra_no),plate_no:cleanVehicleNumber(v.plate_no),from:v.number_since||null}}
-function vehicleNumbersChanged(a,b){return ['fleet_no','extra_no','plate_no'].some(key=>normalizeVehicleKey(a[key])!==normalizeVehicleKey(b[key]))}
-function vehicleNumberHistoryUpdate(source,next,date,correction=false){
-  const history=Array.isArray(source.number_history)?source.number_history.slice():[],previous=vehicleNumberSnapshot(source);
-  if(!vehicleNumbersChanged(previous,next))return {};
-  if(!correction&&[previous.fleet_no,previous.extra_no,previous.plate_no].some(Boolean))history.push({...previous,to:date});
-  return {number_history:history,number_since:correction?source.number_since||null:date,number_search:history.flatMap(item=>[item.fleet_no,item.extra_no,item.plate_no]).filter(Boolean).join(' ')};
-}
-function syncVehicleNumberDate(){
-  const changed=!!vehEditingId&&!!vehEditingSource&&vehicleNumbersChanged(vehEditingSource,{fleet_no:$('vehFleet').value,extra_no:$('vehExtra').value,plate_no:$('vehPlate').value});
-  $('vehNumberDateWrap').classList.toggle('hidden',!changed);$('vehNumberDate').required=changed&&!$('vehNumberCorrection').checked;$('vehNumberDate').disabled=!changed||$('vehNumberCorrection').checked;
-}
-['vehFleet','vehExtra','vehPlate','vehNumberCorrection'].forEach(id=>$(id).addEventListener('input',syncVehicleNumberDate));
-$('vpNumber').addEventListener('click',()=>{if(vehPageCurrent&&vehPageEditable){openVehForm(vehPageCurrent);$('vehFleet').focus()}});
 function openVehicleProfile(v, editable=false, sourcePhoto=null) {
   $('vpHistoryText').textContent = v.history || '';
   $('vpHistoryTextSection').classList.toggle('hidden', !String(v.history || '').trim());
@@ -5954,7 +5935,6 @@ function openVehicleProfile(v, editable=false, sourcePhoto=null) {
   vehPageCurrent=v;vehPageEditable=editable;vhCur=v;const fleet=String(v.fleet_no||'').trim(),plate=String(v.plate_no||'').trim();
   $('vpFleet').textContent=fleet;$('vpFleet').classList.toggle('hidden',!fleet);$('vpPlate').textContent=plate;$('vpPlate').classList.toggle('hidden',!plate);const vehicleColor=statColor(VEH_STATUSES,v.status);$('vpFleet').style.setProperty('--vc',vehicleColor);$('vpPlate').style.setProperty('--vc',vehicleColor);
   $('vpModel').textContent=String(v.model||'Транспортний засіб').trim();$('vpYear').textContent=v.build_year?String(v.build_year):'';  $('vpEdit').classList.toggle('hidden',!editable);$('vpTransfer').classList.toggle('hidden',!editable||!v.id);$('vpSuggest').classList.toggle('hidden',!me.uid||editable||!v.id);
-  $('vpNumber').classList.toggle('hidden',!editable||!v.id);
   const city=cities.find(c=>c.id===v.city_id), enterprise=enterprises.find(e=>e.id===v.enterprise_id)||(curEnt&&curEnt.id===v.enterprise_id?curEnt:null);
   renderVehiclePageLocation(city,enterprise,v);
   const tp=ENT_TYPES.find(t=>t.key===v.vehicle_type),st=VEH_STATUSES.find(x=>x.key===v.status);$('vpFacts').replaceChildren();
@@ -6008,16 +5988,9 @@ async function loadVehicleEnterpriseHistory(v){
   list.sort((a,b)=>historyDateValue(a.arrived||a.start_date)-historyDateValue(b.arrived||b.start_date));
   const rows=list.map(x=>{
     const city=cityMap.get(x.city_id)||cities.find(c=>c.id===x.city_id),ent=entMap.get(x.enterprise_id)||enterprises.find(e=>e.id===x.enterprise_id);
-    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.id===v.id?(x.number_since||x.arrived):x.arrived,x.start_date,x.written_off);return {date:historyDateValue(x.number_since||x.arrived||x.start_date),row:row[0]};
+    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.arrived,x.start_date,x.written_off);return {date:historyDateValue(x.arrived||x.start_date),row:row[0]};
   });
-  const numberRows=(Array.isArray(v.number_history)?v.number_history:[]).map(item=>{
-    const label=[item.fleet_no&&'Борт. № '+item.fleet_no,item.extra_no&&'Дод. № '+item.extra_no,item.plate_no&&'Держ. № '+item.plate_no].filter(Boolean).join(' · ')||'Зміна номера';
-    const row=document.createElement('tr');
-    ['Зміна номера','—',label,item.from||'—',item.to||'—'].forEach((value,index)=>{const cell=document.createElement('td');if(index===2){const badge=document.createElement('span');badge.className='veh-history-plate';badge.textContent=value;cell.appendChild(badge)}else cell.textContent=value;row.appendChild(cell)});
-    return {date:historyDateValue(item.from),row};
-  });
-  const combined=[...rows,...numberRows].sort((a,b)=>a.date-b.date).map(item=>item.row);
-  $('vpHistory').replaceChildren(...combined);
+  $('vpHistory').replaceChildren(...rows.sort((a,b)=>a.date-b.date).map(item=>item.row));
 }
 async function loadVehicleProfilePhotos(v,sourcePhoto){
   const groupIds=new Set(v.id?[v.id]:[]);
@@ -6026,7 +5999,7 @@ async function loadVehicleProfilePhotos(v,sourcePhoto){
   const queries=[db.from('photos').select('*').eq('status','approved').in('city_id',photoVehicleCityIds(v.city_id,true)).order('created_at',{ascending:false}).limit(1000)];
   groupIds.forEach(id=>queries.push(db.from('photos').select('*').eq('status','approved').like('tags','%'+id+'%').order('created_at',{ascending:false}).limit(1000)));
   const numberFilters=[];
-  [v,...(Array.isArray(v.number_history)?v.number_history:[])].forEach(item=>{if(item.plate_no)numberFilters.push('plate_no.eq.'+postgrestLiteral(item.plate_no));if(item.fleet_no||item.extra_no)numberFilters.push('fleet_no.eq.'+postgrestLiteral(item.fleet_no||item.extra_no))});
+  [v].forEach(item=>{if(item.plate_no)numberFilters.push('plate_no.eq.'+postgrestLiteral(item.plate_no));if(item.fleet_no||item.extra_no)numberFilters.push('fleet_no.eq.'+postgrestLiteral(item.fleet_no||item.extra_no))});
   if(numberFilters.length)queries.push(db.from('photos').select('*').eq('status','approved').or([...new Set(numberFilters)].join(',')).order('created_at',{ascending:false}).limit(1000));
   const results=await Promise.all(queries);if(vehPageCurrent!==v)return;
   const map=new Map(results.flatMap(result=>result.error?[]:result.data||[]).map(photo=>[photo.id,photo]));
@@ -6105,7 +6078,7 @@ $('transferForm').addEventListener('submit',async ev=>{
   const target=transferEnterpriseOptions.find(e=>e.id===enterpriseId);
   $('transferSubmit').disabled=true;
   const row={fleet_no:fleet||'',extra_no:source.extra_no||null,plate_no:plate||null,vehicle_type:source.vehicle_type||'bus',model:source.model||'',factory_no:source.factory_no||null,build_year:source.build_year==null?null:source.build_year,vin:source.vin||null,start_date:null,arrived:$('transferArrived').value.trim()||null,written_off:null,status:'active',note:source.note||null,city_id:cityId,enterprise_id:enterpriseId,owner_id:user.id};
-  if(source.vehicle_group_id){row.vehicle_group_id=source.vehicle_group_id;row.number_history=Array.isArray(source.number_history)?source.number_history:[];row.number_since=source.number_since||null;row.number_search=source.number_search||'';const [day,month,year]=String($('transferArrived').value).split('.');const date=year?year+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0'):month+'-'+day.padStart(2,'0')+'-01';Object.assign(row,vehicleNumberHistoryUpdate(source,row,date))}
+  if(source.vehicle_group_id)row.vehicle_group_id=source.vehicle_group_id;
   let error;
   try { ({error}=await db.from('vehicles').insert(row)); }
   catch(err) { error=err; }
@@ -6154,12 +6127,6 @@ $('vehForm').addEventListener('submit', async ev => {
     note: t('vehNote'),
     history: t('vehHistoryText')
   };
-  if(vehEditingId&&vehEditingSource&&vehicleNumbersChanged(vehEditingSource,row)){
-    const correction=$('vehNumberCorrection').checked,date=$('vehNumberDate').value;
-    if(!correction&&!date){setMsg($('vehMsg'),'Вкажіть дату зміни номерів');return}
-    if(!correction&&vehEditingSource.number_since&&date<vehEditingSource.number_since){setMsg($('vehMsg'),'Дата зміни має бути не раніше початку дії поточного номера');return}
-    Object.assign(row,vehicleNumberHistoryUpdate(vehEditingSource,row,date,correction));
-  }
   $('vehSubmit').disabled = true;
   let error;
   try {
@@ -7807,8 +7774,7 @@ function photoIsLinkedToVehicle(photo, vehicle) {
   return photoVehicleLinks(photo).some(link => {
     if (link.id && vehicle.id) return link.id === vehicle.id || !!vehicle._groupVehicleIds?.has(link.id);
     const plate=normalizeVehicleKey(link.plate_no),fleet=normalizeVehicleKey(link.fleet_no||link.extra_no),vehiclePlate=normalizeVehicleKey(vehicle.plate_no),vehicleFleet=normalizeVehicleKey(vehicle.fleet_no||vehicle.extra_no);
-    const history=Array.isArray(vehicle.number_history)?vehicle.number_history:[];
-    const sameNumber=(plate&&vehiclePlate?plate===vehiclePlate:(!plate&&fleet&&vehicleFleet?fleet===vehicleFleet:false))||history.some(item=>plate?plate===normalizeVehicleKey(item.plate_no):!!fleet&&[item.fleet_no,item.extra_no].some(value=>fleet===normalizeVehicleKey(value)));
+    const sameNumber=plate&&vehiclePlate?plate===vehiclePlate:(!plate&&fleet&&vehicleFleet?fleet===vehicleFleet:false);
     return sameNumber&&(!link.model||!vehicle.model||normalizeVehicleModel(link.model)===normalizeVehicleModel(vehicle.model))&&(!link.enterprise_id||!vehicle.enterprise_id||link.enterprise_id===vehicle.enterprise_id);
   });
 }
@@ -8498,7 +8464,7 @@ async function openFollowingPage(fromRoute=false){openFeatureView('followingView
 async function setFollowUser(uid,button){if(!me.uid){openModal('login');return}if(uid===me.uid)return;const next=new Set(me.following||[]),following=next.has(uid);following?next.delete(uid):next.add(uid);button.disabled=true;try{const{data,error}=await db.auth.updateUser({data:{tpe_following:[...next]}});if(error)throw error;me.following=[...next];button.textContent=following?'Підписатися':'Ви підписані';button.classList.toggle('active',!following)}catch(error){alert(error.message||'Не вдалося зберегти підписку')}finally{button.disabled=false}}
 function vehicleSearchMarkup(rows){return rows.length?rows.map(v=>{const label=[v.fleet_no,v.plate_no,v.extra_no].filter(Boolean).join(' · ')||'Номер не вказано',detail=[v.model,v.city_name,v.ent_name].filter(Boolean).join(' · ');return'<button class="vehicle-search-result" type="button" data-vehicle-id="'+String(v.id).replace(/["&<>]/g,'')+'"><b>'+escapeHtml(label)+'</b><small>'+escapeHtml(detail)+'</small></button>'}).join(''):'<div class="vehicle-search-empty">Нічого не знайдено</div>'}
 function escapeHtml(value){return String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
-async function searchVehicles(value,root,cityId,requestId){const q=String(value||'').trim();if(q.length<2){root.classList.add('hidden');root.replaceChildren();return}let query=db.from('vehicles').select('*').or(['fleet_no','extra_no','plate_no','model','number_search'].map(column=>column+'.ilike.'+postgrestLiteral(q,true)).join(',')).limit(30);if(cityId)query=query.eq('city_id',cityId);const result=await query;if(requestId!== (cityId?cityVehicleSearchRequest:vehicleSearchRequest))return;const rows=result.error?[]:await phEnrichVeh(result.data||[]);root.innerHTML=vehicleSearchMarkup(rows);root.classList.remove('hidden');root.querySelectorAll('[data-vehicle-id]').forEach(button=>button.addEventListener('click',()=>{const vehicle=rows.find(item=>String(item.id)===button.dataset.vehicleId);if(vehicle){const city=cities.find(item=>item.id===vehicle.city_id);openVehicleProfile(vehicle,!!(city&&me.uid&&(city.owner_id===me.uid||isStaff()||isCityEditor(city.id))))}root.classList.add('hidden')}))}
+async function searchVehicles(value,root,cityId,requestId){const q=String(value||'').trim();if(q.length<2){root.classList.add('hidden');root.replaceChildren();return}let query=db.from('vehicles').select('*').or(['fleet_no','extra_no','plate_no','model'].map(column=>column+'.ilike.'+postgrestLiteral(q,true)).join(',')).limit(30);if(cityId)query=query.eq('city_id',cityId);const result=await query;if(requestId!== (cityId?cityVehicleSearchRequest:vehicleSearchRequest))return;const rows=result.error?[]:await phEnrichVeh(result.data||[]);root.innerHTML=vehicleSearchMarkup(rows);root.classList.remove('hidden');root.querySelectorAll('[data-vehicle-id]').forEach(button=>button.addEventListener('click',()=>{const vehicle=rows.find(item=>String(item.id)===button.dataset.vehicleId);if(vehicle){const city=cities.find(item=>item.id===vehicle.city_id);openVehicleProfile(vehicle,!!(city&&me.uid&&(city.owner_id===me.uid||isStaff()||isCityEditor(city.id))))}root.classList.add('hidden')}))}
 function wireVehicleSearch(inputId,resultsId,cityScoped=false){const input=$(inputId),root=$(resultsId);if(!input||!root)return;input.addEventListener('input',()=>{const request=cityScoped?++cityVehicleSearchRequest:++vehicleSearchRequest;searchVehicles(input.value,root,cityScoped?currentId:null,request).catch(()=>{root.textContent='Помилка пошуку';root.classList.remove('hidden')})});input.addEventListener('keydown',event=>{if(event.key==='Escape'){root.classList.add('hidden');input.blur()}});document.addEventListener('click',event=>{if(!root.parentElement.contains(event.target))root.classList.add('hidden')})}
 function route(fromPop) {
   const h = location.hash;
