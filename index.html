@@ -5922,10 +5922,10 @@ let vhCur = null;
 
 function openVehInfo(v, editable) { openVehicleProfile(v, editable); }
 let vehPageReturn = null, vehPageCurrent = null, vehPageEditable = false;
-function addVehHistoryRow(rows,cityName,entName,plate,status,arrived,startDate,writtenOff){
+function addVehHistoryRow(rows,cityName,entName,plate,status,arrived,startDate,writtenOff,vehicleType){
   const tr=document.createElement('tr');
   [cityName||'—',entName||'—'].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});
-  const td=document.createElement('td'),badge=document.createElement('span');badge.className='veh-history-plate';badge.textContent=cleanVehicleNumber(plate)||'—';badge.style.setProperty('--vc',statColor(VEH_STATUSES,status));td.appendChild(badge);tr.appendChild(td);
+  const td=document.createElement('td'),cleanPlate=cleanVehicleNumber(plate);if(cleanPlate||vehicleType!=='trolleybus'){const badge=document.createElement('span');badge.className='veh-history-plate';badge.textContent=cleanPlate||'—';badge.style.setProperty('--vc',statColor(VEH_STATUSES,status));td.appendChild(badge)}tr.appendChild(td);
   [arrived||startDate||'—',writtenOff||'—'].forEach(value=>{const cell=document.createElement('td');cell.textContent=value;tr.appendChild(cell)});rows.push(tr);
 }
 function openVehicleProfile(v, editable=false, sourcePhoto=null) {
@@ -5988,7 +5988,7 @@ async function loadVehicleEnterpriseHistory(v){
   list.sort((a,b)=>historyDateValue(a.arrived||a.start_date)-historyDateValue(b.arrived||b.start_date));
   const rows=list.map(x=>{
     const city=cityMap.get(x.city_id)||cities.find(c=>c.id===x.city_id),ent=entMap.get(x.enterprise_id)||enterprises.find(e=>e.id===x.enterprise_id);
-    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.arrived,x.start_date,x.written_off);return {date:historyDateValue(x.arrived||x.start_date),row:row[0]};
+    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.arrived,x.start_date,x.written_off,x.vehicle_type);return {date:historyDateValue(x.arrived||x.start_date),row:row[0]};
   });
   $('vpHistory').replaceChildren(...rows.sort((a,b)=>a.date-b.date).map(item=>item.row));
 }
