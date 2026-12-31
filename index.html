@@ -3023,27 +3023,44 @@ body.maintenance-active{overflow:hidden}
 .contest-admin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
 .contest-admin-row .contest-cover{width:100px;border-radius:4px}
 .contest-featured{padding:16px 24px;border-bottom:1px solid var(--border)}
-.notice-editor{max-width:760px;display:grid;gap:12px;padding:16px 0}
+.notice-editor{max-width:900px;display:grid;gap:14px;padding:16px 0}
+.notice-editor-intro{margin:0;color:var(--muted);line-height:1.5}
 .notice-editor label{display:grid;gap:6px;font-weight:600}
 .notice-editor input,.notice-editor select,.notice-editor textarea,.notice-tools select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--text);font:inherit}
-.notice-editor textarea{resize:vertical;min-height:130px}
+.notice-editor textarea{resize:vertical;min-height:180px;line-height:1.55}
+.notice-editor label small{font-weight:400;color:var(--muted);line-height:1.4}
 .notice-editor h3,.notice-editor h4{margin:0}
 .notice-editor .btn{justify-self:start}
-.notice-preview{border:1px dashed var(--border);border-radius:9px;padding:12px}
+.notice-preview{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface)}
 .notice-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .notice-tools select{width:auto;flex:1 1 130px}
-#notifList .notice-row{display:grid;gap:7px;padding:12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}
-.notice-row.urgent{border-inline-start:4px solid #e5a125}
-.notice-row .notice-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.notice-row .notice-heading b{flex:1}
-.notice-row .notice-body{white-space:pre-wrap;margin:0;line-height:1.5}
-.notice-tag{font-size:11px;font-weight:700;border-radius:5px;padding:3px 7px;background:rgba(229,161,37,.18);color:var(--text)}
-.notice-row .notice-actions{display:flex;gap:6px;flex-wrap:wrap}
-.site-notice-banner{margin:12px auto;padding:12px 16px;max-width:1200px;border:1px solid #d59b28;border-radius:9px;background:color-mix(in srgb,#e5a125 12%,var(--surface));color:var(--text)}
-.site-notice-banner summary{cursor:pointer;font-weight:700}
-.site-notice-banner p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#notifList .notice-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.notice-row.urgent{border-color:color-mix(in srgb,#e5a125 55%,var(--border));border-inline-start:5px solid #e5a125;background:color-mix(in srgb,#e5a125 7%,var(--surface))}
+.notice-row.new{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 3px 12px rgba(0,0,0,.1)}
+.notice-row .notice-heading{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px}
+.notice-heading .notice-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:rgba(128,128,128,.13);font-size:18px}
+.notice-row.urgent .notice-icon{color:#a76700;background:rgba(229,161,37,.2)}
+.notice-row .notice-heading b{min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.notice-row .notice-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.6;font-size:14px}
+.notice-row .notice-time{grid-column:2 / -1;color:var(--muted);font-size:12px}
+.notice-tag{justify-self:end;font-size:11px;font-weight:700;border-radius:999px;padding:5px 9px;background:rgba(229,161,37,.2);color:var(--text)}
+.notice-row .notice-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border)}
+.site-notice-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:12px auto;padding:16px 18px;max-width:1200px;border:1px solid color-mix(in srgb,#e5a125 60%,var(--border));border-inline-start:5px solid #e5a125;border-radius:12px;background:color-mix(in srgb,#e5a125 9%,var(--surface));color:var(--text);box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.site-notice-main{display:grid;gap:8px;min-width:0;flex:1}
+.site-notice-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:16px}
+.site-notice-heading .ti{color:#b87500;font-size:20px}
+.site-notice-label{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#925d00;background:rgba(229,161,37,.2);padding:4px 8px;border-radius:999px}
+.site-notice-time{color:var(--muted);font-size:12px}
+.site-notice-banner p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0}
+.site-notice-banner .notice-tools{flex:none;margin:0;align-items:flex-start}
+@media(max-width:600px){.notice-row .notice-heading{grid-template-columns:30px minmax(0,1fr)}.notice-row .notice-heading .notice-icon{width:30px;height:30px}.notice-row .notice-tag{grid-column:2;justify-self:start}.notice-row .notice-time{grid-column:2}.site-notice-banner{display:grid;padding:14px}.site-notice-banner .notice-tools{display:grid;grid-template-columns:1fr 1fr}.site-notice-banner .notice-tools .btn{height:auto;min-height:40px;padding:8px 10px;white-space:normal}}
 .side-resource{display:flex;align-items:center;gap:9px;text-decoration:none}
 .side-resource small{margin-inline-start:auto;opacity:.65}
+.brand{position:relative;display:inline-flex;align-items:center}
+.brand::after{content:"";position:absolute;z-index:1;pointer-events:none;left:5px;top:-2px;width:42px;height:8px;border-radius:9px;background:radial-gradient(ellipse at 18% 50%,#fff 0 28%,transparent 30%),radial-gradient(ellipse at 42% 38%,#f9fdff 0 33%,transparent 35%),radial-gradient(ellipse at 68% 48%,#eaf6ff 0 31%,transparent 33%),linear-gradient(#fff,#d9e9f5);filter:drop-shadow(0 2px 2px rgba(22,55,80,.25))}
+#bell,.snow-button{position:relative;overflow:visible}
+#bell::after,.snow-button::after{content:"";position:absolute;z-index:2;pointer-events:none;left:8px;top:-2px;width:28px;height:7px;border-radius:9px;background:radial-gradient(ellipse at 20% 55%,#fff 0 30%,transparent 32%),radial-gradient(ellipse at 50% 42%,#f9fdff 0 36%,transparent 38%),radial-gradient(ellipse at 80% 58%,#eaf6ff 0 31%,transparent 33%),linear-gradient(#fff,#dcebf5);filter:drop-shadow(0 2px 2px rgba(22,55,80,.24))}
+.snow-button::after{left:auto;right:8px}
 @media(max-width:600px){.contest-page,.contest-featured{padding:12px}.contest-grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr))}}
 
 .brand .logo { display:block; height:38px; width:auto; }
@@ -3086,7 +3103,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
         <button class="um-item" id="openMyProfile" type="button"><i class="ti ti-user ui-icon um-ic" aria-hidden="true"></i><span>Мій профіль</span></button>
         <button class="um-item" id="openFollowing" type="button"><i class="ti ti-user-heart ui-icon um-ic" aria-hidden="true"></i><span>Підписки</span></button>
         <button class="um-item" id="openPublicationJournal" type="button"><i class="ti ti-notebook ui-icon um-ic" aria-hidden="true"></i><span>Журнал публікацій</span></button>
-        <button class="um-item" id="openPhotoUp" type="button"><i class="ti ti-camera-plus ui-icon um-ic" aria-hidden="true"></i><span>Опублікувати фото</span></button>
+        <button class="um-item snow-button" id="openPhotoUp" type="button"><i class="ti ti-camera-plus ui-icon um-ic" aria-hidden="true"></i><span>Опублікувати фото</span></button>
         <button class="um-item" id="openMyNav" type="button"><i class="ti ti-library-photo ui-icon um-ic" aria-hidden="true"></i><span>Мої фото</span></button>
         <button class="um-item" id="openImport" type="button"><i class="ti ti-database ui-icon um-ic" aria-hidden="true"></i><span>database</span></button>
         <button class="um-item hidden" id="openRequests" type="button"><i class="ti ti-shield-check ui-icon um-ic" aria-hidden="true"></i><span>Staff</span></button>
@@ -3098,8 +3115,8 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
   </div>
 </nav>
 <section id="siteNoticeBanner" class="site-notice-banner hidden" aria-label="Важливе оголошення">
-  <details><summary id="siteNoticeTitle"></summary><p id="siteNoticeBody"></p></details>
-  <div class="notice-tools"><button class="btn light" id="siteNoticeRead" type="button">Позначити прочитаним</button><button class="btn light" id="siteNoticeInbox" type="button">Усі сповіщення</button></div>
+  <div class="site-notice-main"><div class="site-notice-heading"><i class="ti ti-alert-triangle" aria-hidden="true"></i><strong id="siteNoticeTitle"></strong><span class="site-notice-label">Важливо</span></div><small id="siteNoticeTime" class="site-notice-time"></small><p id="siteNoticeBody"></p></div>
+  <div class="notice-tools"><button class="btn light" id="siteNoticeRead" type="button">Прочитано</button><button class="btn light" id="siteNoticeInbox" type="button">Усі сповіщення</button></div>
 </section>
 <main class="layout">
   <section class="content">
@@ -3132,8 +3149,9 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
     <div class="notice-editor">
       <h3>Нове оголошення</h3>
       <label>Заголовок<input id="broadcastTitle" maxlength="120" placeholder="Наприклад, технічні роботи"></label>
-      <label>Важливість<select id="broadcastPriority"><option value="normal">Звичайне</option><option value="important">Важливе</option></select></label>
-      <label>Текст повідомлення<textarea id="broadcastText" rows="7" maxlength="5000" placeholder="Напишіть деталі для користувачів"></textarea></label>
+      <p class="notice-editor-intro">Важливе оголошення з’явиться окремим помітним блоком на сайті. Абзаци й списки з нового рядка збережуться.</p>
+      <label>Важливість<select id="broadcastPriority"><option value="normal">Звичайне</option><option value="important">Важливе — показати окремо на сайті</option></select></label>
+      <label>Текст повідомлення<textarea id="broadcastText" rows="8" maxlength="5000" placeholder="Коротко опишіть, що сталося, кого це стосується та що потрібно зробити"></textarea><small>Переносьте кожен пункт на новий рядок, щоб повідомлення було легше читати.</small></label>
       <small id="broadcastCount">0 / 5000</small>
       <h4>Попередній перегляд</h4><div id="broadcastPreview" class="notice-preview"></div>
       <p id="broadcastMsg" class="msg" role="status"></p>
@@ -3418,7 +3436,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
     </div>
     <div class="up-foot">
       <p id="phMsg" class="msg"></p>
-      <button class="btn dark" id="phSubmit" type="submit">Завантажити фотографію</button>
+      <button class="btn dark snow-button" id="phSubmit" type="submit">Завантажити фотографію</button>
       <button class="btn light" id="phCancel" type="button">Скасувати</button>
     </div>
   </form>
@@ -7118,12 +7136,13 @@ function parseSiteNotice(message){
   if(typeof message!=='string'||!message.startsWith(NOTICE_PREFIX))return null;
   try{const n=JSON.parse(decodeURIComponent(message.slice(NOTICE_PREFIX.length)));return typeof n.title==='string'&&typeof n.body==='string'?n:null}catch(e){return null}
 }
-function noticeElement(title,body,important){
+function noticeElement(title,body,important,createdAt=null){
   const card=document.createElement('div');card.className='notice-row'+(important?' urgent':'');
   const heading=document.createElement('div');heading.className='notice-heading';
-  const icon=document.createElement('i');icon.className='ti '+(important?'ti-alert-triangle':'ti-speakerphone')+' ui-icon';icon.setAttribute('aria-hidden','true');
+  const icon=document.createElement('i');icon.className='ti '+(important?'ti-alert-triangle':'ti-speakerphone')+' ui-icon notice-icon';icon.setAttribute('aria-hidden','true');
   const name=document.createElement('b');name.textContent=title;heading.append(icon,name);
   if(important){const tag=document.createElement('span');tag.className='notice-tag';tag.textContent='Важливе';heading.appendChild(tag)}
+  if(createdAt){const time=document.createElement('time');time.className='notice-time';time.dateTime=createdAt;time.textContent=new Date(createdAt).toLocaleString(lang==='by'?'be-BY':lang);heading.appendChild(time)}
   const content=document.createElement('p');content.className='notice-body';content.textContent=body;
   card.append(heading,content);return card;
 }
@@ -7247,7 +7266,7 @@ function drawNotifs() {
   const important=notifs.find(x=>!x.is_read&&parseSiteNotice(x.message)?.priority==='important');
   const banner=$('siteNoticeBanner');banner.classList.toggle('hidden',!important);
   banner.dataset.noticeId=important?.id||'';
-  if(important){const notice=parseSiteNotice(important.message);$('siteNoticeTitle').textContent=notice.title;$('siteNoticeBody').textContent=notice.body}
+  if(important){const notice=parseSiteNotice(important.message);$('siteNoticeTitle').textContent=notice.title;$('siteNoticeBody').textContent=notice.body;$('siteNoticeTime').textContent=new Date(important.created_at).toLocaleString(lang==='by'?'be-BY':lang)}
   const filter=$('notifFilter').value;
   const rows = notifs.filter(x=>filter==='unread'?!x.is_read:filter==='important'?parseSiteNotice(x.message)?.priority==='important':true)
     .sort((a,b)=>Number(parseSiteNotice(b.message)?.priority==='important')-Number(parseSiteNotice(a.message)?.priority==='important')).map(x => {
@@ -7255,9 +7274,8 @@ function drawNotifs() {
     const photoLink=message.match(/\[\[OPEN_PHOTO_URL:([^\]]+)\]\]/);
     const correction=parseVehicleEditRequest(message);
     const body=correction?'Нова пропозиція правки ТЗ від '+(correction.author_name||'користувача')+' — '+(correction.plate_no||correction.fleet_no||correction.model||'ТЗ'):message.replace(/\[\[OPEN_PHOTO_URL:[^\]]+\]\]/,'').replace(/\[\[PHOTO_REVIEW:[^\]]+\]\]/,'').trim();
-    const d=noticeElement(notice?.title||(correction?'Правка ТЗ':'Сповіщення'),notice?.body??body,notice?.priority==='important');
+    const d=noticeElement(notice?.title||(correction?'Правка ТЗ':'Сповіщення'),notice?.body??body,notice?.priority==='important',x.created_at);
     d.classList.add('notif-item');if(!x.is_read)d.classList.add('new');
-    const s=document.createElement('small');s.textContent=new Date(x.created_at).toLocaleString(lang==='by'?'be-BY':lang);d.appendChild(s);
     if(!x.is_read){const actions=document.createElement('div');actions.className='notice-actions';
       const b=document.createElement('button');b.type='button';b.className='btn light';b.textContent='Позначити прочитаним';
       b.addEventListener('click',()=>markNotifsRead([x.id]));actions.appendChild(b);d.appendChild(actions)}
