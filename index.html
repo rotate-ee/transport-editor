@@ -5818,7 +5818,7 @@ function renderVehicles() {
     return g;
   }));
   $('evWorking').textContent = vehicles.filter(v => v.status === 'active').length;
-  $('evTotal').textContent = vehicles.length;
+  $('evTotal').textContent = vehicles.filter(v => v.status === 'active' || v.status === 'inactive').length;
 
   const edit = canEditEnt();
   $('addVeh').classList.toggle('hidden', !edit);
@@ -10201,4 +10201,3 @@ loadContestFeatured();
 </script>
 </body>
 </html>
-
