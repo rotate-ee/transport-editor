@@ -3503,7 +3503,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
   <div class="vp-summary"><div class="veh-page-location" id="vpLocation"></div>
     <div class="veh-page-heading"><div class="veh-page-id"><span id="vpFleet" class="veh-page-fleet hidden"></span><span id="vpPlate" class="veh-page-plate hidden"></span></div><div class="veh-page-name"><h1 id="vpModel">Транспортний засіб</h1><span id="vpYear"></span></div></div>
   </div>
-  <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus ui-icon" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
+  <div class="vp-actions"><button class="btn light" id="vpPublish" type="button"><i class="ti ti-camera-plus ui-icon" aria-hidden="true"></i> Опублікувати фото</button><button class="btn dark hidden" id="vpEdit" type="button">Редагувати ТЗ</button><button class="btn dark hidden" id="vpRenumber" type="button">Змінити держномер</button><button class="btn light hidden" id="vpSuggest" type="button">Подати правку</button><button class="btn light hidden" id="vpTransfer" type="button">Передати в інше підприємство</button></div>
   <section id="vpHistoryTextSection" class="hidden"><h2 class="veh-section-title">Історія</h2><p id="vpHistoryText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></section>
   <h2 class="veh-section-title">Історія транспортного засобу</h2><div class="veh-history-scroll"><table class="veh-history-table"><thead><tr><th>Місто / регіон</th><th>Депо / підприємство</th><th id="vpHistoryPlateHead">Державний номер</th><th>Від</th><th>До</th></tr></thead><tbody id="vpHistory"></tbody></table></div>
   <h2 class="veh-section-title">Характеристики</h2><div class="veh-facts" id="vpFacts"></div>
@@ -3787,14 +3787,14 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
       </div>
     </form>
     <form id="transferForm" class="view">
-      <div class="city-head"><h2>Передати транспортний засіб</h2></div>
-      <p class="pending-text">Буде створено запис у новому підприємстві. Історія зв’яжеться за держномером і моделлю; за наявності VIN чи заводського номера вони також допоможуть підтвердити ТЗ.</p>
+      <div class="city-head"><h2 id="transferTitle">Передати транспортний засіб</h2></div>
+      <p class="pending-text" id="transferDescription">Буде створено запис у новому підприємстві. Історія зв’яжеться за держномером і моделлю; за наявності VIN чи заводського номера вони також допоможуть підтвердити ТЗ.</p>
       <div class="city-grid">
-        <label>Місто призначення *<select id="transferCity" required></select></label>
-        <label>Підприємство призначення *<select id="transferEnterprise" required></select></label>
-        <label>Борт. №<input id="transferFleet" type="text" maxlength="30"></label>
-        <label>Держ. №<input id="transferPlate" type="text" maxlength="30"></label>
-        <label>Надійшов *<input id="transferArrived" type="text" maxlength="20" placeholder="дд.мм.рррр або мм.рррр" required></label>
+        <label id="transferCityField">Місто призначення *<select id="transferCity" required></select></label>
+        <label id="transferEnterpriseField">Підприємство призначення *<select id="transferEnterprise" required></select></label>
+        <label id="transferFleetField">Борт. №<input id="transferFleet" type="text" maxlength="30"></label>
+        <label id="transferPlateField"><span id="transferPlateLabel">Держ. №</span><input id="transferPlate" type="text" maxlength="30"></label>
+        <label><span id="transferDateLabel">Надійшов *</span><input id="transferArrived" type="text" maxlength="20" placeholder="дд.мм.рррр або мм.рррр" required></label>
       </div>
       <p id="transferMsg" class="msg"></p>
       <div class="city-foot">
@@ -5952,7 +5952,7 @@ function openVehicleProfile(v, editable=false, sourcePhoto=null) {
   if(!vehPageReturn)vehPageReturn={page:PAGES.find(id=>!$(id).classList.contains('hidden'))||null,cityId:currentId,ent:curEnt,photo:ppCur,hash:location.hash};
   vehPageCurrent=v;vehPageEditable=editable;vhCur=v;const fleet=String(v.fleet_no||'').trim(),plate=String(v.plate_no||'').trim(),hideHistoryPlateColumn=v.vehicle_type==='trolleybus'&&!cleanVehicleNumber(v.plate_no);$('vpHistoryPlateHead').classList.toggle('hidden',hideHistoryPlateColumn);
   $('vpFleet').textContent=fleet;$('vpFleet').classList.toggle('hidden',!fleet);$('vpPlate').textContent=plate;$('vpPlate').classList.toggle('hidden',!plate);const vehicleColor=statColor(VEH_STATUSES,v.status);$('vpFleet').style.setProperty('--vc',vehicleColor);$('vpPlate').style.setProperty('--vc',vehicleColor);
-  $('vpModel').textContent=String(v.model||'Транспортний засіб').trim();$('vpYear').textContent=v.build_year?String(v.build_year):'';  $('vpEdit').classList.toggle('hidden',!editable);$('vpTransfer').classList.toggle('hidden',!editable||!v.id);$('vpSuggest').classList.toggle('hidden',!me.uid||editable||!v.id);
+  $('vpModel').textContent=String(v.model||'Транспортний засіб').trim();$('vpYear').textContent=v.build_year?String(v.build_year):'';  $('vpEdit').classList.toggle('hidden',!editable);$('vpRenumber').classList.toggle('hidden',!editable||!v.id);$('vpTransfer').classList.toggle('hidden',!editable||!v.id);$('vpSuggest').classList.toggle('hidden',!me.uid||editable||!v.id);
   const city=cities.find(c=>c.id===v.city_id), enterprise=enterprises.find(e=>e.id===v.enterprise_id)||(curEnt&&curEnt.id===v.enterprise_id?curEnt:null);
   renderVehiclePageLocation(city,enterprise,v);
   const tp=ENT_TYPES.find(t=>t.key===v.vehicle_type),st=VEH_STATUSES.find(x=>x.key===v.status);$('vpFacts').replaceChildren();
@@ -6005,9 +6005,9 @@ async function loadVehicleEnterpriseHistory(v){
   const cityMap=new Map((cityResult.data||[]).map(x=>[x.id,x])),entMap=new Map((entResult.data||[]).map(x=>[x.id,x]));
   const historyDateValue=value=>{const text=String(value||'').trim();let match=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(text);if(match)return normalizeDateParts(match[1],match[2],match[3])?Date.UTC(+match[3],+match[2]-1,+match[1]):0;match=/^(\d{1,2})\.(\d{4})$/.exec(text);if(match)return +match[1]>=1&&+match[1]<=12?Date.UTC(+match[2],+match[1]-1,1):0;const parsed=Date.parse(text);return Number.isNaN(parsed)?0:parsed};
   list.sort((a,b)=>historyDateValue(a.arrived||a.start_date)-historyDateValue(b.arrived||b.start_date));
-  const rows=list.map(x=>{
+  const rows=list.map((x,index)=>{
     const city=cityMap.get(x.city_id)||cities.find(c=>c.id===x.city_id),ent=entMap.get(x.enterprise_id)||enterprises.find(e=>e.id===x.enterprise_id);
-    const row=[];addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.arrived,x.start_date,x.written_off,hideHistoryPlateColumn);return {date:historyDateValue(x.arrived||x.start_date),row:row[0]};
+    const row=[],next=list[index+1],periodEnd=x.written_off||(next&&next.arrived)||null;addVehHistoryRow(row,[city&&city.name,city&&city.region].filter(Boolean).join(', '),ent&&ent.name,x.plate_no,x.status,x.arrived,x.start_date,periodEnd,hideHistoryPlateColumn);return {date:historyDateValue(x.arrived||x.start_date),row:row[0]};
   });
   $('vpHistory').replaceChildren(...rows.sort((a,b)=>a.date-b.date).map(item=>item.row));
 }
@@ -6056,11 +6056,11 @@ async function openPhotoVehicleInfo(photo,link,panel,button){
   panel.replaceChildren(location,heading,facts);
 }
 async function openVehicleProfileFromPhoto(p,link){const chosen=link||photoVehicleLinks(p)[0]||{},plate=cleanVehicleNumber(chosen.plate_no),fleet=cleanVehicleNumber(chosen.fleet_no||chosen.extra_no);let v=null;if(chosen.id){const result=await db.from('vehicles').select('*').eq('id',chosen.id).maybeSingle();v=result.data||null}else if(plate||fleet){let q=db.from('vehicles').select('*');q=plate?q.eq('plate_no',plate):q.eq('fleet_no',fleet);const enterpriseId=chosen.enterprise_id||p.enterprise_id;if(enterpriseId)q=q.eq('enterprise_id',enterpriseId);const result=await q.limit(100),found=result.data||[];v=(chosen.model&&found.find(item=>normalizeVehicleModel(item.model)===normalizeVehicleModel(chosen.model)))||found[0]||null}if(!v)v={city_id:chosen.city_id||p.city_id,enterprise_id:chosen.enterprise_id||p.enterprise_id,fleet_no:fleet,plate_no:plate,model:chosen.model||p.model,vehicle_type:chosen.vehicle_type||p.transport};const city=cities.find(c=>c.id===v.city_id),ent=enterprises.find(e=>e.id===v.enterprise_id);let entName=ent&&ent.name;if(v.enterprise_id&&!entName){const result=await db.from('enterprises').select('name').eq('id',v.enterprise_id).maybeSingle();entName=result.data&&result.data.name||''}const editable=!!(city&&me.uid&&(city.owner_id===me.uid||isStaff()||isCityEditor(city.id)));openVehicleProfile(v,editable,p)}
-$('vpBack').addEventListener('click',closeVehicleProfile);$('vpEdit').addEventListener('click',()=>{if(vehPageCurrent)openVehForm(vehPageCurrent)});$('vpTransfer').addEventListener('click',openVehicleTransfer);$('vpSuggest').addEventListener('click',()=>{const v=vehPageCurrent;if(!v||!me.uid)return;askReason('Опишіть правку щодо цього ТЗ',text=>submitVehicleCorrection(v,text))});
+$('vpBack').addEventListener('click',closeVehicleProfile);$('vpEdit').addEventListener('click',()=>{if(vehPageCurrent)openVehForm(vehPageCurrent)});$('vpRenumber').addEventListener('click',openVehicleNumberChange);$('vpTransfer').addEventListener('click',openVehicleTransfer);$('vpSuggest').addEventListener('click',()=>{const v=vehPageCurrent;if(!v||!me.uid)return;askReason('Опишіть правку щодо цього ТЗ',text=>submitVehicleCorrection(v,text))});
 $('vhEdit').addEventListener('click', () => openVehForm(vhCur));
 $('vhClose').addEventListener('click', closeModal);
 
-let transferEnterpriseOptions=[],transferEnterpriseLoad=0;
+let transferEnterpriseOptions=[],transferEnterpriseLoad=0,transferMode='transfer';
 async function fillTransferEnterprises(cityId, source) {
   const request=++transferEnterpriseLoad,select=$('transferEnterprise');select.replaceChildren(new Option('Завантаження…',''));
   transferEnterpriseOptions=[];
@@ -6073,6 +6073,9 @@ async function fillTransferEnterprises(cityId, source) {
 }
 async function openVehicleTransfer(){
   const source=vehPageCurrent;if(!source||!vehPageEditable)return;
+  transferMode='transfer';
+  $('transferTitle').textContent='Передати транспортний засіб';$('transferDescription').textContent='Буде створено запис у новому підприємстві. Історія зв’яжеться за держномером і моделлю; за наявності VIN чи заводського номера вони також допоможуть підтвердити ТЗ.';$('transferSubmit').textContent='Передати';
+  ['transferCityField','transferEnterpriseField','transferFleetField'].forEach(id=>$(id).classList.remove('hidden'));$('transferPlateField').classList.remove('hidden');$('transferCity').required=true;$('transferEnterprise').required=true;$('transferPlate').required=false;$('transferArrived').required=true;$('transferPlateLabel').textContent='Держ. №';$('transferDateLabel').textContent='Надійшов *';
   setMsg($('transferMsg'),'');
   const citySelect=$('transferCity');
   const cityOptions=cities.filter(c=>c.owner_id===me.uid||isStaff()||isCityEditor(c.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'uk')).map(c=>new Option([c.name,c.region].filter(Boolean).join(' — '),c.id));
@@ -6083,10 +6086,42 @@ async function openVehicleTransfer(){
   openModal('transfer');
   await fillTransferEnterprises(citySelect.value,source);
 }
+async function openVehicleNumberChange(){
+  const source=vehPageCurrent;if(!source||!vehPageEditable||!source.id)return;
+  transferMode='renumber';setMsg($('transferMsg'),'');
+  $('transferTitle').textContent='Зміна державного номера';
+  $('transferDescription').textContent='Створиться новий запис цього ТС у тому ж підприємстві. Попередній номер і дата завершення його дії залишаться в загальній історії ТС.';
+  ['transferCityField','transferEnterpriseField','transferFleetField'].forEach(id=>$(id).classList.add('hidden'));
+  $('transferCity').required=false;$('transferEnterprise').required=false;$('transferPlateField').classList.remove('hidden');$('transferPlateLabel').textContent='Новий держ. № *';$('transferPlate').value='';$('transferPlate').required=true;$('transferFleet').value=source.fleet_no||'';$('transferArrived').value='';$('transferArrived').required=true;$('transferDateLabel').textContent='Дата зміни *';$('transferSubmit').textContent='Змінити номер';$('transferSubmit').disabled=false;
+  openModal('transfer');$('transferPlate').focus();
+}
+async function saveVehicleNumberChange(source){
+  const plate=cleanVehicleNumber($('transferPlate').value),date=$('transferArrived').value.trim();
+  if(!source||!source.id){setMsg($('transferMsg'),'Не вдалося знайти ТС');return}
+  if(!plate){setMsg($('transferMsg'),'Вкажіть новий державний номер');$('transferPlate').focus();return}
+  if(normalizeVehicleKey(plate)===normalizeVehicleKey(source.plate_no)){setMsg($('transferMsg'),'Цей державний номер уже вказаний у ТС');$('transferPlate').focus();return}
+  if(!isValidDateText(date)){setMsg($('transferMsg'),'Вкажіть дату зміни у форматі ДД.ММ.РРРР або ММ.РРРР');$('transferArrived').focus();return}
+  const dateValue=value=>{const text=String(value||'').trim();let match=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(text);if(match)return Date.UTC(+match[3],+match[2]-1,+match[1]);match=/^(\d{1,2})\.(\d{4})$/.exec(text);if(match)return Date.UTC(+match[2],+match[1]-1,1);const parsed=Date.parse(text);return Number.isNaN(parsed)?0:parsed};
+  const previousDate=source.arrived||source.start_date;if(previousDate&&dateValue(date)<dateValue(previousDate)){setMsg($('transferMsg'),'Дата зміни не може бути раніше початку обліку цього ТС у підприємстві');$('transferArrived').focus();return}
+  const {data:sessionData}=await db.auth.getSession(),user=sessionData&&sessionData.session&&sessionData.session.user;
+  if(!user){setMsg($('transferMsg'),'Увійдіть у свій акаунт, щоб змінити номер');return}
+  const groupId=source.vehicle_group_id||crypto.randomUUID(),newId=crypto.randomUUID();
+  const row={id:newId,vehicle_group_id:groupId,fleet_no:source.fleet_no||'',extra_no:source.extra_no||null,plate_no:plate,vehicle_type:source.vehicle_type||'bus',model:source.model||'',factory_no:source.factory_no||null,build_year:source.build_year==null?null:source.build_year,vin:source.vin||null,start_date:source.start_date||null,arrived:date,written_off:null,status:source.status==='plate_changed'?'active':source.status||'active',note:source.note||null,history:source.history||null,city_id:source.city_id,enterprise_id:source.enterprise_id,owner_id:user.id};
+  const button=$('transferSubmit');button.disabled=true;setMsg($('transferMsg'),'Збереження нової реєстрації…');
+  try{
+    const inserted=await db.from('vehicles').insert(row);
+    if(inserted.error)throw inserted.error;
+    const closed=await db.from('vehicles').update({vehicle_group_id:groupId,status:'plate_changed'}).eq('id',source.id);
+    if(closed.error){const cleanup=await db.from('vehicles').delete().eq('id',newId);throw new Error(cleanup.error?'Не вдалося оновити старий запис: '+closed.error.message+'; не вдалося прибрати новий: '+cleanup.error.message:closed.error.message)}
+    const returnPhoto=vehPageReturn&&vehPageReturn.photo,canEdit=vehPageEditable;closeModal();await loadVehicles();const current=vehicles.find(item=>item.id===newId)||row;openVehicleProfile(current,canEdit,returnPhoto);
+  }catch(error){setMsg($('transferMsg'),error&&error.message||'Не вдалося змінити державний номер')}
+  finally{button.disabled=false}
+}
 $('transferCity').addEventListener('change',()=>{if(vehPageCurrent)fillTransferEnterprises($('transferCity').value,vehPageCurrent)});
 $('transferCancel').addEventListener('click',closeModal);
 $('transferForm').addEventListener('submit',async ev=>{
   ev.preventDefault();const source=vehPageCurrent,cityId=$('transferCity').value,enterpriseId=$('transferEnterprise').value;
+  if(transferMode==='renumber'){await saveVehicleNumberChange(source);return}
   if(!source||!cityId||!enterpriseId){setMsg($('transferMsg'),'Оберіть місто та підприємство призначення');return}
   if(!isValidDateText($('transferArrived').value)){setMsg($('transferMsg'),'Вкажи реальну дату надходження у форматі ДД.ММ.РРРР або ММ.РРРР');return}
   const fleet=$('transferFleet').value.trim(),plate=cleanVehicleNumber($('transferPlate').value),vin=String(source.vin||'').trim(),factory=String(source.factory_no||'').trim();
