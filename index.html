@@ -3059,9 +3059,6 @@ body.maintenance-active{overflow:hidden}
 .side-resource small{margin-inline-start:auto;opacity:.65}
 .brand{position:relative;display:inline-flex;align-items:center}
 .brand::after{content:"";position:absolute;z-index:1;pointer-events:none;left:5px;top:-2px;width:42px;height:8px;border-radius:9px;background:radial-gradient(ellipse at 18% 50%,#fff 0 28%,transparent 30%),radial-gradient(ellipse at 42% 38%,#f9fdff 0 33%,transparent 35%),radial-gradient(ellipse at 68% 48%,#eaf6ff 0 31%,transparent 33%),linear-gradient(#fff,#d9e9f5);filter:drop-shadow(0 2px 2px rgba(22,55,80,.25))}
-#bell,.snow-button{position:relative;overflow:visible}
-#bell::after,.snow-button::after{content:"";position:absolute;z-index:2;pointer-events:none;left:8px;top:-2px;width:28px;height:7px;border-radius:9px;background:radial-gradient(ellipse at 20% 55%,#fff 0 30%,transparent 32%),radial-gradient(ellipse at 50% 42%,#f9fdff 0 36%,transparent 38%),radial-gradient(ellipse at 80% 58%,#eaf6ff 0 31%,transparent 33%),linear-gradient(#fff,#dcebf5);filter:drop-shadow(0 2px 2px rgba(22,55,80,.24))}
-.snow-button::after{left:auto;right:8px}
 @media(max-width:600px){.contest-page,.contest-featured{padding:12px}.contest-grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr))}}
 
 .brand .logo { display:block; height:38px; width:auto; }
@@ -3104,7 +3101,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
         <button class="um-item" id="openMyProfile" type="button"><i class="ti ti-user ui-icon um-ic" aria-hidden="true"></i><span>Мій профіль</span></button>
         <button class="um-item" id="openFollowing" type="button"><i class="ti ti-user-heart ui-icon um-ic" aria-hidden="true"></i><span>Підписки</span></button>
         <button class="um-item" id="openPublicationJournal" type="button"><i class="ti ti-notebook ui-icon um-ic" aria-hidden="true"></i><span>Журнал публікацій</span></button>
-        <button class="um-item snow-button" id="openPhotoUp" type="button"><i class="ti ti-camera-plus ui-icon um-ic" aria-hidden="true"></i><span>Опублікувати фото</span></button>
+        <button class="um-item" id="openPhotoUp" type="button"><i class="ti ti-camera-plus ui-icon um-ic" aria-hidden="true"></i><span>Опублікувати фото</span></button>
         <button class="um-item" id="openMyNav" type="button"><i class="ti ti-library-photo ui-icon um-ic" aria-hidden="true"></i><span>Мої фото</span></button>
         <button class="um-item" id="openImport" type="button"><i class="ti ti-database ui-icon um-ic" aria-hidden="true"></i><span>database</span></button>
         <button class="um-item hidden" id="openRequests" type="button"><i class="ti ti-shield-check ui-icon um-ic" aria-hidden="true"></i><span>Staff</span></button>
@@ -3437,7 +3434,7 @@ html[data-theme="dark"] .logo-sub { fill:#FFC933; }
     </div>
     <div class="up-foot">
       <p id="phMsg" class="msg"></p>
-      <button class="btn dark snow-button" id="phSubmit" type="submit">Завантажити фотографію</button>
+      <button class="btn dark" id="phSubmit" type="submit">Завантажити фотографію</button>
       <button class="btn light" id="phCancel" type="button">Скасувати</button>
     </div>
   </form>
